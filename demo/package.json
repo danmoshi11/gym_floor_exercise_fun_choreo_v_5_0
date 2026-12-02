@@ -1,0 +1,40 @@
+{
+  "name": "gymchoreo-demo",
+  "version": "2.0.0",
+  "private": true,
+  "description": "GymChoreo 本地流程与音乐3D自动演示",
+  "scripts": {
+    "demo": "node run-demo.cjs",
+    "check": "node self-check.cjs",
+    "full": "node full-flow.cjs",
+    "check:motion": "node ../tests/motion_plan.cjs",
+    "real": "node real-routines.cjs",
+    "check:real": "node ../tests/real_routines.cjs",
+    "choreography": "node choreography-flow.cjs",
+    "check:choreography": "node ../tests/choreography.cjs",
+    "audit:assets": "node ../scripts/audit-motion-assets.cjs",
+    "assets": "node final-assets-flow.cjs",
+    "check:assets": "node ../tests/asset_expansion.cjs",
+    "build:choreography": "node ../scripts/build-choreography-examples.cjs",
+    "assets:d4": "node asset-expansion-flow.cjs",
+    "basic": "node basic-skills-flow.cjs",
+    "check:basic": "node ../tests/basic_skills.cjs",
+    "assets:d5": "node basic-skills-flow.cjs",
+    "salto": "node salto-turn-flow.cjs",
+    "check:salto": "node ../tests/salto_turn_assets.cjs",
+    "build:salto": "node ../scripts/build-salto-turn-examples.cjs",
+    "assets:d6": "node salto-turn-flow.cjs",
+    "final": "node final-assets-flow.cjs",
+    "check:final": "node ../tests/final_assets.cjs",
+    "build:final": "node ../scripts/build-final-asset-examples.cjs",
+    "audit:release": "node release-audit.cjs",
+    "check:release": "node ../tests/release_readiness.cjs",
+    "audit:editor": "node editor-audit.cjs"
+  },
+  "dependencies": {
+    "playwright": "1.58.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
