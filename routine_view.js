@@ -27,7 +27,7 @@
             const list=document.getElementById('routineList');if(!list)return;
             const reports=report?.trackReports||[];
             const sourceNames=refs=>(refs||[]).map(ref=>escape(ref.name)).join('、');
-            let html='<div class="routine-toolbar"><button type="button" data-action="save">保存草稿</button><button type="button" data-action="copy-current">复制为新成套</button><button type="button" data-action="motion">音乐与 3D 演示</button><button type="button" data-action="references">真实比赛示例</button><button type="button" data-action="undo">撤销</button><button type="button" data-action="redo">重做</button><button type="button" data-action="export">导出成套</button><label class="routine-file">导入成套<input type="file" accept="application/json,.json" data-action="import"></label></div>';
+            let html='<div class="routine-toolbar"><button type="button" data-action="calculate-d">计算 D 分</button><button type="button" data-action="routine-play">随音乐播放成套</button><button type="button" data-action="save">保存草稿</button><button type="button" data-action="versions">编辑版本</button><button type="button" data-action="copy-current">复制为新成套</button><button type="button" data-action="motion">音乐与 3D 演示</button><button type="button" data-action="pose-studio">创作演示动作</button><button type="button" data-action="performance">E分与扣分回放</button><label class="routine-file">导入放映快照<input type="file" accept="application/json,.json" data-action="import-performance"></label><button type="button" data-action="references">真实比赛示例</button><button type="button" data-action="undo">撤销</button><button type="button" data-action="redo">重做</button><button type="button" data-action="export">导出成套</button><button type="button" data-action="export-project">导出工程</button><label class="routine-file">打开工程<input type="file" accept=".gymproject,application/json" data-action="import-project"></label><label class="routine-file">导入成套<input type="file" accept="application/json,.json" data-action="import"></label></div>';
             html+='<p class="routine-muted">保存会更新当前成套；独立改编请先复制。历次已评分表演可在 E 分历史中查看。</p>';
             if(readonly)html+='<div class="routine-readonly"><span>已存记录只读，继续改编请使用上方“复制为新成套”。</span></div>';
             if(window.ReferenceRoutines)html+=window.ReferenceRoutines.referenceHTML(window.currentRoutineData?.referenceCompetition);
@@ -41,7 +41,7 @@
                 }else skills.forEach((skill,si)=>{
                     total++;const recognition=detail?.skills?.[si]||{},counted=recognition.dvStatus==='counted';
                     const faults=(track.manualDeductions||[]).filter(f=>f.skillIdx===si||f.scope==='track');
-                    if(si>0){const connection=(track.connections||[])[si-1]||track.connectionType||'direct';html+=`<div class="routine-connection"><span aria-label="${connection==='direct'?'直接连接':'间接连接'}">${connection==='direct'?'+':'++'}</span><span>${connection==='direct'?'直接连接':'间接连接'}</span>${readonly?'':`<button type="button" data-action="connection" data-track="${ti}" data-skill="${si-1}">切换</button>`}</div>`;}
+                    if(si>0){const connection=(track.connections||[])[si-1]||track.connectionType||'direct';html+=`<div class="routine-connection"><span aria-label="${connection==='direct'?'直接连接':'间接连接'}">${connection==='direct'?'+':'++'}</span><span>${connection==='direct'?'直接连接':'间接连接'}</span>${readonly?'':`<button type="button" data-action="connection" data-track="${ti}" data-skill="${si-1}">切换</button>${connection==='indirect'&&!skill.ghost&&!skills[si-1].ghost?`<button type="button" data-action="indirect" data-track="${ti}" data-skill="${si-1}">补入中间动作</button>`:''}`}</div>`;}
                     html+=`<div class="routine-skill ${counted?'is-counted':''}" data-skill-instance="${escape(skill.instanceId||'')}"><span class="routine-difficulty">${escape(skill.difficulty)}</span><div class="routine-skill-main"><strong>${escape(skill.nameZh?.[0]||skill.nameEn||'未命名动作')}</strong><div class="routine-skill-meta"><span>${escape(skill.id)}</span>${skill.referenceEvidence?`<span title="${escape(skill.referenceEvidence.note||'')}">${escape(window.ReferenceRoutines?.evidenceLabel(skill)||'参考动作')}</span>`:''}<span>${escape(status[recognition.dvStatus]||'待计算')}</span>${recognition.noCR?'<span>CR 不承认</span>':''}${recognition.noCV?'<span>CV 不承认</span>':''}${skill.oobStatus?`<span>出界：${escape(skill.oobStatus)}${skill.oobFoot==='double'?'（双脚）':''}</span>`:''}</div></div><span class="routine-value">${counted?number(ChoreographyEngine.diffValues[skill.difficulty]):'—'}</span>${readonly?'':`<button type="button" data-action="delete-skill" data-track="${ti}" data-skill="${si}" aria-label="删除动作">删除</button>`}</div>`;
                     if(faults.length)html+='<ul class="routine-faults">'+faults.map(f=>`<li>${f.isDScore?'D 裁判定':'E 扣分 -'+number(f.deduction)}：${escape(f.faultName||'未命名判罚')}</li>`).join('')+'</ul>';
                 });
@@ -67,8 +67,12 @@
                     const action=button.dataset.action,ti=Number(button.dataset.track),si=Number(button.dataset.skill),track=canvasManager.tracks[ti];
                     const state=window.RoutineState;if(!state)return;
                     try{
-                        if(action==='copy-current')window.AppController.copyCurrentRoutine();
+                        if(action==='calculate-d')window.RoutineActions.calculateD();else if(action==='routine-play')window.PerformanceStage.openRoutine();else if(action==='export-project')window.ProjectSession.exportFile(state.capture()).catch(e=>ToastManager.show('error','工程未导出',e.message));else if(action==='versions')window.VersionTimeline.open();
+                        else if(action==='copy-current')window.AppController.copyCurrentRoutine();
+                        else if(action==='indirect')window.IndirectEditor.open(track.id,track.skills[si].instanceId,track.skills[si+1].instanceId);
                         else if(action==='save')window.AppController.saveDraft();
+                        else if(action==='pose-studio')window.PoseStudio.open();
+                        else if(action==='performance')window.PerformanceStage.open();
                         else if(action==='motion')window.MotionWorkbench.open('2d');
                         else if(action==='references')window.ReferenceRoutines.open();
                         else if(action==='undo')state.undo();else if(action==='redo')state.undo(true);else if(action==='export')state.exportJSON();
@@ -80,7 +84,8 @@
                         }
                     }catch(e){ToastManager.show('error','操作未完成',e.message);}
                 });
-                list.addEventListener('change',async event=>{if(event.target.dataset.action!=='import')return;const file=event.target.files?.[0];if(!file)return;if(file.size>4*1024*1024){ToastManager.show('error','文件过大','请选择4MB以内的成套文件。');return;}try{await stateImport(file);}catch(e){ToastManager.show('error','导入未完成',e.message);}});
+                let importSerial=0;
+                list.addEventListener('change',async event=>{if(!['import','import-performance','import-project'].includes(event.target.dataset.action))return;const file=event.target.files?.[0];if(!file)return;const serial=++importSerial,workspace=window.WorkspaceManager.workspaces[window.WorkspaceManager.currentIndex]?.id,routine=window.currentRoutineData?.documentId;try{if(file.size>(event.target.dataset.action==='import-project'?window.ProjectArchive.LIMITS.package:4*1024*1024)){ToastManager.show('error','文件过大',event.target.dataset.action==='import-project'?'请选择38MB以内的工程文件。':'请选择4MB以内的成套文件。');return;}const text=await file.text();if(serial!==importSerial)return;if(workspace!==window.WorkspaceManager.workspaces[window.WorkspaceManager.currentIndex]?.id||routine!==window.currentRoutineData?.documentId){ToastManager.show('info','导入已取消','读取期间已切换草稿或成套，请在目标草稿重新选择文件。');return;}if(event.target.dataset.action==='import-project'){await window.ProjectSession.importText(text,()=>serial===importSerial&&workspace===window.WorkspaceManager.workspaces[window.WorkspaceManager.currentIndex]?.id&&routine===window.currentRoutineData?.documentId);}else if(event.target.dataset.action==='import-performance')window.PerformanceStage.openSnapshot(JSON.parse(text));else window.RoutineState.importJSON(text);}catch(e){if(serial===importSerial)ToastManager.show('error','导入未完成',e.message);}finally{if(event.target.files?.[0]===file)event.target.value='';}});
                 list.addEventListener('dragstart',event=>{if(event.target.closest('[data-action]'))return;const card=event.target.closest('[data-track-index]');if(card&&!window.AppController.isViewingMode)window.SidebarInteraction.dragStartTrack(event,Number(card.dataset.trackIndex));});
                 list.addEventListener('dragover',event=>{if(event.target.closest('[data-track-index]'))event.preventDefault();});
                 list.addEventListener('drop',event=>{const card=event.target.closest('[data-track-index]');if(card&&!window.AppController.isViewingMode)window.SidebarInteraction.dropTrack(event,Number(card.dataset.trackIndex));});
@@ -88,6 +93,5 @@
             }
         }
     };
-    async function stateImport(file){return window.RoutineState.importJSON(await file.text());}
     window.RoutineView=V;
 })();

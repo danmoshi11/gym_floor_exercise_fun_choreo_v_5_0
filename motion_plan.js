@@ -2,6 +2,7 @@
 (function(root){
   'use strict';
   const C=typeof module==='object'&&module.exports?require('./choreography_assets.js'):root.ChoreographyAssets,CP=typeof module==='object'&&module.exports?require('./choreography_plan.js'):root.ChoreographyPlan;
+  const Travel=typeof module==='object'&&module.exports?require('./travel_motion.js'):root.TravelMotion;
   const clone=x=>JSON.parse(JSON.stringify(x)),finite=n=>typeof n==='number'&&Number.isFinite(n),clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
   const baseAssets=Object.freeze({
     '3.106':Object.freeze({kind:'roundoff',name:'踺子',facing:'travel',exitFacing:'reverse',variant:'standard',duration:.9}),
@@ -1679,7 +1680,7 @@
     const t=clamp(time,0,plan.duration),path=plan.paths.find(p=>t>=p.start&&t<p.end)||(t===plan.duration?plan.paths.at(-1):null);
     if(!path){const before=plan.paths.filter(p=>p.end<=t).at(-1),next=plan.paths.find(p=>p.start>t),a=before?pointAt(before.points,1):pointAt(plan.paths[0].points,0),b=next?pointAt(next.points,0):a,f=before&&next?(t-before.end)/(next.start-before.end):0;return {event:null,position:{x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f,heading:a.heading},progress:0,waiting:true};}
     const routeEvents=plan.events.filter(e=>e.trackId===path.id),event=routeEvents.find(e=>t>=e.start&&t<e.end)||(t===plan.duration&&Math.abs((routeEvents.at(-1)?.end??-1)-t)<=1e-8?routeEvents.at(-1):null);
-    if(event){const progress=clamp((t-event.start)/(event.end-event.start));const spatialProgress=event.asset?.kind==='choreography'?C.travelProgress(event.asset,progress,event.choreo||{}):progress;const position=pointAt(path.points,event.pathStart+(event.pathEnd-event.pathStart)*spatialProgress);if(event.asset?.kind==='choreography'){const offset=C.localOffset(event.asset,progress,event.choreo||{});position.x+=offset.x;position.z+=offset.z;}return {event,progress,position};}
+    if(event){const progress=clamp((t-event.start)/(event.end-event.start));if(event.customMotion?.schemaVersion===3)return {event,progress,position:Travel.position(event.customMotion,progress,event.travelContext),travelContext:event.travelContext};const spatialProgress=event.asset?.kind==='choreography'?C.travelProgress(event.asset,progress,event.choreo||{}):progress;const position=pointAt(path.points,event.pathStart+(event.pathEnd-event.pathStart)*spatialProgress);if(event.asset?.kind==='choreography'){const offset=C.localOffset(event.asset,progress,event.choreo||{});position.x+=offset.x;position.z+=offset.z;}return {event,progress,position};}
     const before=routeEvents.filter(e=>e.end<=t).at(-1),next=routeEvents.find(e=>e.start>t),ta=before?.end??path.start,tb=next?.start??path.end,pa=before?.pathEnd??0,pb=next?.pathStart??1,u=tb>ta?clamp((t-ta)/(tb-ta)):0;
     return {event:null,position:pointAt(path.points,pa+(pb-pa)*u),progress:0,waiting:true};
   }

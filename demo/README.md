@@ -1,3 +1,95 @@
+# D15 / v2.7 画板→D分→音乐2D/3D与多支点地面
+
+```bash
+npm run floor -- --headless --fast --channel msedge
+npm run floor -- --headless --fast --channel msedge --reference-video "C:/你的目录/原视频.mp4"
+npm run check:floor
+```
+
+不传源视频时，对照解码/定位场景明确跳过，不计为通过。仍支持--executable和--output；仅为较旧本地Chrome测试提供--legacy-headless，普通桌面Chrome/Edge不要加它。脚本真实画线/选动作、计算D、选择音乐、确认时间、2D/3D完整播放，测试新rig/支点/库版本、源视频对照和旧E隔离。全部测试本地隔离，阻止远端写入；测试音乐为合成音，录像无音轨。
+
+新地面资产和完整还原进度见examples/d15及ROADMAP_QIN_FULL_RESTORE.md。以下为历史工具说明，继续兼容。
+
+# D14 / v2.6 视频参考舞句、片段直接编辑与统一工程
+
+在完整D13上覆盖本批变更后，沿用原Node/Playwright环境：
+
+```bash
+npm run project -- --headless --fast --channel msedge
+npm run qin:preview -- --headless --channel msedge
+npm run check:project
+```
+
+Windows桌面可去掉`--headless`，也可沿用`--executable`、`--output`、`--pause`指定浏览器/报告目录/演示节奏。脚本使用隔离本地页面并阻止远程写入。`project`检查真实参考资产拖放、直接另存回填、步型生成、含音频工程的镜头往返/异常/跨草稿、原速完整放映；`qin:preview`原速逐个播放15项参考示意。测试音为合成验证音，录屏无音轨，不使用比赛音乐冒充编舞配乐。完整播放包含22秒评分夹具和57.4秒无评分参考选段合集。
+
+工程音频和镜头仅在当前页面缓存，刷新后重新打开.gymproject；老成套JSON仍可导入导出。视频参考拆解和未完成地面动作见项目根目录`QIN_XINYI_2025_VIDEO_BREAKDOWN.md`。以下为D13工具历史说明，入口继续兼容。
+
+# D13 / v2.5 首尾对照、足部支撑时序与指定文件复测
+
+在完整D12上覆盖D13差异文件。`demo`目录执行 `npm run review -- --channel msedge --pause 900`；逻辑检查用 `npm run check:review`，重建示例用 `npm run build:review`。沿用既有Node/Playwright环境，也可用 `--executable` 指定已安装的浏览器。
+
+新增通用文件脚本，真正通过网页文件选择器导入指定成套，并下载导出文件再重新导入：
+
+```bash
+npm run file:audit -- --routine "C:/你的目录/我的成套.json" --audio "C:/你的目录/音乐.mp3" --channel msedge --full-play
+```
+
+也可在项目根目录运行 `node demo/routine-file-audit.cjs --routine "/绝对路径/成套.json" --executable "/浏览器路径" --headless --full-play --output "/报告目录"`。`--routine`省略时使用examples/d13/d13-ripple-routine.json；不接受线上网址，始终启动本地同源码的隔离页面，阻止真实远端写入。脚本不覆盖输入文件，输出报告记录输入文件名、字节数和SHA-256，另保存网页真实下载的成套/编排/可用放映快照及录屏。
+
+`--audio`可选；没有音乐时，≤180秒的可放映成套会明确使用合成时钟测试音，较长则用无音频预览时钟，不冒充原音乐。`--full-play`为原速整套播放；不加则仅短时播放。每个动作/过渡仍逐实例定位首、中、尾。若技巧时间/变体尚未确认、评分过期或缺少过渡资产，会在报告中明确跳过完整放映并说明原因；不会自动确认技巧或重新评分来凑出“通过”。
+
+工具覆盖文件导入/导出、当前成套保存、编排保存/刷新、逐实例定位、可用端点对照与条件满足时的完整放映；不表示任意输入文件已经自动覆盖执裁、所有拖拽或全部异常。旧全流程和故障夹具继续另跑。尚未收到用户自编成套，本批验证用明确的原创示例和一个待确认的旧示例。
+
+示例入口见examples/d13/README.md，结果见verification/d13-validation-summary.json。D13录像为原速真实浏览器画面，无音轨；脚底支撑与关节距离仅为程序化几何提示，未专业动作审核。下方保留旧说明。
+
+---
+
+# D12 / v2.4 首尾参考、手动对齐与沿线走步
+
+在**完整D11**上覆盖D12差异文件。`demo`目录执行 `npm run walking -- --channel msedge --pause 900`；或 `node route-walking-flow.cjs --executable "/浏览器的绝对路径" --headless --pause 150 --output "/结果目录"`。沿用既有Node/Playwright依赖，不绑定本次临时运行路径。
+
+`npm run check:walking`执行新增逻辑检查；`npm run build:walking`重建三个功能示例。旧的continuity/creative/editor/release/performance/full脚本继续保留。
+
+新增脚本用真实浏览器验证参考轮廓显隐、髋/手脚对齐、撤销、外部资产版本保存、沿线模板、悬停与原生拖放、步幅超限回滚、旧固定舞句约束、无效导入、库备份、只读、小屏、完整22秒音乐主时钟放映、快照导出/导入和刷新持久化。观察实际渲染模型，不替换运行姿态。使用隔离上下文、明确的原创夹具和合成音频，阻止真实远端写入。录像为浏览器原速、无音轨。
+
+示例导入入口与限制见 `examples/d12/README.md`。统计以 `verification/d12-validation-summary.json` 为准。下方保留旧版说明。
+
+---
+
+# D11 / v2.3 编辑版本、躯干造型与动作衔接
+
+在完整D10上覆盖D11差异文件后，demo目录执行 `npm run continuity -- --channel msedge --pause 900`，或运行 `run-continuity.cmd`；可用 `--executable` 指定浏览器。`npm run check:continuity`执行新增逻辑检查。
+
+脚本用隔离浏览器验证编辑版本保存/差异/恢复/备份/分支、写入失败回滚、刷新、只读/多草稿、躯干角度/支点/撤销、动作库合并/移除/版本流水、两类衔接、间接动作实例/判罚迁移，以及音乐主时钟。HTTP真实远端写入被阻止。脚本有明确本地夹具、故障注入和合成音频；录像原速、无音轨，未专业动作审核。
+
+`examples/d11/`提供5个可导入示例。版本备份是独立格式，先导入对应成套JSON再在“编辑版本”读取备份；不自动合并或覆盖。间接动作例子刻意保留“待重新确认/评分”，不能直接冒充原冻结表演。
+
+实际结果以 `verification/d11-validation-summary.json` 和更新.md为准。下方保留旧版说明，仅供历史对照。
+
+---
+
+# D10 / v2.2 关节创作、扣分修饰与镜头验证
+
+覆盖完整D9上的D10差异文件后，在demo目录执行 `npm run creative -- --channel msedge --pause 900`，或运行 `run-creative.cmd`。需要既有Node/Playwright环境，可用 `--executable` 指定浏览器，`--headless --pause 100`回归。`npm run check:creative`执行新增纯逻辑检查。
+
+`creative-flow.cjs`使用独立浏览器上下文，验证真实关节拖动、支点约束、关键帧、独立版本、自定义动作悬停与拖放、保存/刷新、两草稿隔离、屈膝/绞腿示意、镜头增删改与撤销、旧/新快照、音乐主时钟、错误恢复与小屏。示例及注入故障均为本地演示，远端真实写入被阻止；无运动员原版复刻或专业审核声明。录屏为真实浏览器原速，无音轨。
+
+导入入口：`examples/creative/d10-custom-wave.json`进“创作演示动作”导入；`d10-creative-routine.json`进主界面“导入成套”；`d10-creative-replay.json`进“导入放映快照”。它们是三种不同格式。镜头只随放映快照保存；自定义动作以固定版本副本嵌入成套。
+
+D10实际结果见 `verification/d10-validation-summary.json`。下方保留历代说明，其中旧“不能启动浏览器”等历史限制不代表本批验证结论。
+
+---
+
+# D9 / v2.1 完整放映自动验证
+
+覆盖D9差异补丁后，在demo目录执行 `npm run performance -- --channel msedge --pause 900`，或运行 `run-performance.cmd`。需要既有Node/Playwright环境；可用 `--executable` 指定浏览器，`--headless --fast`快速回归。
+
+19项场景包含完整16秒原速放映、冻结E事件、重复动作实例、倒退/重播、音乐时钟、快照导入导出、历史隔离、退出清理与小屏。输出report.json及实际浏览器录屏。含预置样例、合成音乐和错误注入，所有远端真实写入被阻断。
+
+逻辑检查：`npm run check:performance`。重新生成示例：`npm run build:performance`。示例用法见 `examples/performance/README.md`。
+
+---
+
 # D8 / v2.0 编辑器与工作区专项核查
 
 在 D7.1 完整项目上覆盖 D8 补丁后，进入 demo 目录执行 `npm run audit:editor -- --channel msedge --pause 1200`，或在 Windows 双击 `run-editor-audit.cmd`。

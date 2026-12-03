@@ -16,13 +16,13 @@
             return typeof canvasManager !== 'undefined' ? canvasManager.tracks : [];
         },
 
-        inputKey: function () {
-            const meta = window.currentRoutineData || {};
+        inputKey: function (source) {
+            const meta = source ? source.metadata : (window.currentRoutineData || {});
             const serialized = JSON.stringify({
                 athlete: meta.gymnastMode || 'none', brand: meta.brand || 'gymnova',
-                mode: modeOf(window.currentPlaybackMode),
+                mode: modeOf(source ? source.playbackMode : window.currentPlaybackMode),
                 artistry: meta.artistryDeductions || [],
-                tracks: this.tracks().map(t => ({
+                tracks: (source ? source.tracks : this.tracks()).map(t => ({
                     id: t.id, type: t.type, points: t.points || [],
                     connections: Array.from({length:Math.max(0,(t.skills||[]).length-1)}, (_,i)=>(t.connections||[])[i]||t.connectionType||'direct'), connectionType: t.connectionType || 'direct',
                     nd: t.nd || 0, figNoCV: !!t.figNoCV,

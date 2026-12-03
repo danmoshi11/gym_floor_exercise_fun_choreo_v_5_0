@@ -64,7 +64,7 @@ const ExecutionEngine = {
         // ==================================================
         if ((options.playbackMode || window.currentPlaybackMode) === 'manual_e') {
             const report = { baseScore: 10, fallCount: 0, fallDeduction: 0,
-                totalDeduction: 0, finalEScore: 10, fallTrackIds: [], details: [], judgesScores: [] };
+                totalDeduction: 0, finalEScore: 10, fallTrackIds: [], details: [], judgesScores: [], artistryItems: [] };
             let local = 0;
             tracks.forEach((track, index) => {
                 if (Array.isArray(track.manualDeductions)) {
@@ -96,6 +96,7 @@ const ExecutionEngine = {
                 const value = Number(rule.deduction);
                 if (!Number.isFinite(value) || value < 0) throw new Error('存在无效的艺术扣分。');
                 artistic += value;
+                report.artistryItems.push({ruleId:String(id),name:String(rule.name||'全局艺术'),deduction:value});
                 report.details.push(`[全局艺术] ${rule.name} : -${value.toFixed(1)}`);
             });
             report.totalDeduction = Math.round((local + artistic) * 1000) / 1000;

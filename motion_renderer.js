@@ -2,9 +2,14 @@
 (function(root){
   'use strict';
   const C=typeof module==='object'&&module.exports?require('./choreography_assets.js'):root.ChoreographyAssets;
+  const Travel=typeof module==='object'&&module.exports?require('./travel_motion.js'):root.TravelMotion;
+  const Rig=typeof module==='object'&&module.exports?require('./motion_rig.js'):root.MotionRig;
+  const Camera=typeof module==='object'&&module.exports?require('./camera_track.js'):root.CameraTrack;
   const T=typeof module==='object'&&module.exports?require('./technical_poses.js'):root.TechnicalPoses;
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
   function pose(sample){
+    if(sample.event?.customMotion?.schemaVersion===3)return Travel.pose(sample.event.customMotion,sample.progress,sample.travelContext||sample.event.travelContext,sample.event.choreo||{});
+    if(sample.event?.customMotion)return Rig.sample(sample.event.customMotion,sample.progress,sample.position,sample.event.choreo||{});
     if(sample.event?.asset?.addedIn==='D7')return T.pose(sample);
     if(sample.event?.asset?.kind==='choreography'||sample.event?.defaultMovement)return C.pose(sample);
     const {event:e,position:p,progress:u}=sample,a=e?.asset,kind=a?.kind;
@@ -125,24 +130,27 @@
     return {joints:rotated,edges,kind,rotation:{roll,twist,yaw},support:(kind==='handspring'||kind==='roundoff')&&phase>.32&&phase<.68};
   }
   class Renderer{
-    constructor(canvas){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.mode='3d';this.yaw=-.65;this.pitch=.64;this.zoom=1;this.drag=null;
+    constructor(canvas){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.mode='3d';this.yaw=-.65;this.pitch=.64;this.zoom=1;this.drag=null;this.target=[0,0,0];
       canvas.onpointerdown=e=>{this.drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);};
       canvas.onpointermove=e=>{if(!this.drag||this.mode!=='3d')return;this.yaw+=(e.clientX-this.drag.x)*.008;this.pitch=clamp(this.pitch+(e.clientY-this.drag.y)*.006,.15,1.5);this.drag={x:e.clientX,y:e.clientY};};
-      canvas.onpointerup=canvas.onpointercancel=()=>{this.drag=null;};this.wheel=e=>{e.preventDefault();this.zoom=clamp(this.zoom-e.deltaY*.001,.65,1.7);};canvas.addEventListener('wheel',this.wheel,{passive:false});
+      canvas.onpointerup=canvas.onpointercancel=()=>{this.drag=null;};this.wheel=e=>{e.preventDefault();this.zoom=clamp(this.zoom-e.deltaY*.001,.65,this.maxZoom||1.7);};canvas.addEventListener('wheel',this.wheel,{passive:false});
     }
     dispose(){this.canvas.onpointerdown=this.canvas.onpointermove=this.canvas.onpointerup=this.canvas.onpointercancel=null;this.canvas.removeEventListener('wheel',this.wheel);}
-    project(v){const c=this.canvas,w=c.clientWidth,h=c.clientHeight;if(this.mode==='2d'){const s=Math.min(w,h)*.065*this.zoom;return [w/2+v[0]*s,h/2+v[2]*s-v[1]*s*.08];}const x=v[0]*Math.cos(this.yaw)-v[2]*Math.sin(this.yaw),z=v[0]*Math.sin(this.yaw)+v[2]*Math.cos(this.yaw),y=v[1]*Math.cos(this.pitch)-z*Math.sin(this.pitch),dep=24-v[1]*Math.sin(this.pitch)-z*Math.cos(this.pitch),s=Math.min(w,h)*1.5*this.zoom/Math.max(dep,5);return [w/2+x*s,h*.54-y*s];}
+    project(v){const c=this.canvas,w=c.clientWidth,h=c.clientHeight;if(this.mode==='2d'){const s=Math.min(w,h)*.065*this.zoom;return [w/2+v[0]*s,h/2+v[2]*s-v[1]*s*.08];}return Camera.project(v,this,w,h);}
     line(points,color,width=1,close=false,fill=null){const c=this.ctx;c.beginPath();points.forEach((v,i)=>{const p=this.project(v);if(i)c.lineTo(...p);else c.moveTo(...p);});if(close)c.closePath();if(fill){c.fillStyle=fill;c.fill();}c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke();}
     dot(p,color,r){const c=this.ctx,q=this.project(p);c.beginPath();c.arc(q[0],q[1],r,0,Math.PI*2);c.fillStyle=color;c.fill();}
     text(p,text){const q=this.project(p);this.ctx.font='12px system-ui';this.ctx.fillStyle='#294e43';this.ctx.fillText(text,q[0]+10,q[1]-12);}
-    draw(plan,sample){const c=this.canvas,ctx=this.ctx,w=c.clientWidth,h=c.clientHeight,r=Math.min(root.devicePixelRatio||1,2);if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r);}ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,w,h);
+    draw(plan,sample,options={}){const c=this.canvas,ctx=this.ctx,w=c.clientWidth,h=c.clientHeight,r=Math.min(root.devicePixelRatio||1,2);if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r);}ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,w,h);
       this.line([[-6,0,-6],[6,0,-6],[6,0,6],[-6,0,6]],'#819a83',2,true,'#e6ece2');for(let i=-4;i<=4;i+=2){this.line([[-6,0,i],[6,0,i]],'#ced9c9');this.line([[i,0,-6],[i,0,6]],'#ced9c9');}
-      if(!plan||!sample)return;
-      for(const path of plan.paths)this.line(path.points.map(p=>[p.x,.015,p.z]),path.id===sample.event?.trackId?'#477967':'#b4c2b4',path.id===sample.event?.trackId?3:1.5);
+      if(!plan)return;
+      for(const path of plan.paths)this.line(path.points.map(p=>[p.x,.015,p.z]),path.id===sample?.event?.trackId?'#477967':'#b4c2b4',path.id===sample?.event?.trackId?3:1.5);
+      if(!sample||options.showAvatar===false)return;
       const p=sample.position,e=sample.event;
       if(this.mode==='2d'||(!e?.asset&&!e?.defaultMovement&&e)){this.dot([p.x,.04,p.z],e&&!e.asset&&!e.movement?'#ac7a38':'#355e50',7);this.text([p.x,.08,p.z],e?.name||'连接移动');return;}
-      const model=e?pose(sample):C.pose({...sample,event:{asset:{...C.get('choreo.travel.30'),pattern:'settle'},choreo:{}},progress:1});this.dot([p.x,.015,p.z],'#c5d2c2',7);
+      const model=options.poseOverride||(e?pose(sample):C.pose({...sample,event:{asset:{...C.get('choreo.travel.30'),pattern:'settle'},choreo:{}},progress:1}));this.dot([p.x,.015,p.z],'#c5d2c2',7);
+      if(options.referenceModel){ctx.save();ctx.globalAlpha=.45;for(const [a,b]of options.referenceModel.edges)this.line([options.referenceModel.joints[a],options.referenceModel.joints[b]],'#4b80ac',2);ctx.restore();}
       for(const [a,b]of model.edges)this.line([model.joints[a],model.joints[b]],b.endsWith('L')?'#355f50':b.endsWith('R')?'#77938a':'#294e43',6);
+      if(model.contactWorld)for(const v of Object.values(model.contactWorld))this.dot(v,'#bd7f32',5);
       this.dot(model.joints.head,'#bd9271',8);if(model.support){for(const k of ['L','R'])if(model.joints['hand'+k][1]<.2)this.dot(model.joints['hand'+k],'#ba8251',5);}
       this.text([p.x,3.25,p.z],(e?.name||'等待／连接')+' · 示意');
     }

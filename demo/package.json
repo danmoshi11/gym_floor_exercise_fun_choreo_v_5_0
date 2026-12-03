@@ -1,6 +1,6 @@
 {
   "name": "gymchoreo-demo",
-  "version": "2.0.0",
+  "version": "2.7.0",
   "private": true,
   "description": "GymChoreo 本地流程与音乐3D自动演示",
   "scripts": {
@@ -29,7 +29,30 @@
     "build:final": "node ../scripts/build-final-asset-examples.cjs",
     "audit:release": "node release-audit.cjs",
     "check:release": "node ../tests/release_readiness.cjs",
-    "audit:editor": "node editor-audit.cjs"
+    "audit:editor": "node editor-audit.cjs",
+    "performance": "node performance-flow.cjs",
+    "check:performance": "node ../tests/performance_replay.cjs",
+    "build:performance": "node ../scripts/build-performance-example.cjs",
+    "creative": "node creative-flow.cjs",
+    "check:creative": "node ../tests/creative_tools.cjs",
+    "build:creative": "node ../scripts/build-creative-examples.cjs",
+    "continuity": "node continuity-flow.cjs",
+    "check:continuity": "node ../tests/d11_features.cjs",
+    "build:continuity": "node ../scripts/build-d11-examples.cjs",
+    "walking": "node route-walking-flow.cjs",
+    "check:walking": "node ../tests/d12_features.cjs",
+    "build:walking": "node ../scripts/build-d12-examples.cjs",
+    "review": "node handoff-review-flow.cjs",
+    "check:review": "node ../tests/d13_features.cjs",
+    "build:review": "node ../scripts/build-d13-examples.cjs",
+    "file:audit": "node routine-file-audit.cjs",
+    "project": "node project-assets-flow.cjs",
+    "qin:preview": "node qin-reference-preview.cjs",
+    "check:project": "node ../tests/d14_features.cjs",
+    "build:project": "node ../scripts/build-d14-examples.cjs",
+    "floor": "node floor-workflow-flow.cjs",
+    "check:floor": "node ../tests/d15_features.cjs",
+    "build:floor": "node ../scripts/build-d15-examples.cjs"
   },
   "dependencies": {
     "playwright": "1.58.2"

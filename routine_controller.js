@@ -2,6 +2,7 @@
 (function () {
     'use strict';
     const D=window.RoutineDocument, A=window.AppController, W=window.WorkspaceManager, F=window.FlowStateManager;
+    const V=window.RoutineVersions;
     const copy=D.clone, key='gymChoreoWorkspacesV2';
     let applying=false, timer=null, initialized=false, persistenceBlocked=false, transactionDepth=0, pendingPersist=false;
     const journals=new Map();
@@ -47,6 +48,9 @@
             guard(); const doc=D.normalize(source); // Validate before changing live state.
             if(!window.ScoringSession.detachForLoad()) return false;
             applying=true;
+            // The DOM canvas exists before its delayed input/paint initialization.
+            // Bind its real dimensions before any load-triggered scoring callback.
+            if(!canvasManager.canvas)canvasManager.canvas=document.getElementById('floorCanvas');
             try{
                 if(window.AudioEngine){window.AudioEngine.stop();if(window.AudioEngine.wavesurfer){window.AudioEngine.wavesurfer.destroy();window.AudioEngine.wavesurfer=null;}window.AudioEngine.isReady=false;if(window.AudioEngine._localAudioURL){URL.revokeObjectURL(window.AudioEngine._localAudioURL);window.AudioEngine._localAudioURL=null;}}
                 canvasManager.clearMusicShowcaseListeners?.();
@@ -102,7 +106,7 @@
         persist:function(){
             if(transactionDepth){pendingPersist=true;return;}
             if(persistenceBlocked)throw new Error('工作区存档损坏，已停止覆盖；请先备份并恢复存档。');
-            D.write(key,{schemaVersion:2,currentIndex:W.currentIndex,workspaces:W.workspaces.map(ws=>({id:ws.id,name:ws.name,document:D.normalize(ws.document||ws)}))});
+            D.write(key,{schemaVersion:2,currentIndex:W.currentIndex,workspaces:W.workspaces.map(ws=>({id:ws.id,name:ws.name,document:D.normalize(ws.document||ws),...(ws.versionHistory?{versionHistory:ws.versionHistory}:{})}))});
         },
         saveHistory:function(kind='draft'){
             guard();const doc=this.capture();
@@ -136,18 +140,19 @@
     window.ScoringSession.cancel=function(){const previous=this.current?.status==='judging'?this.current.previousDocument:null;cancel.call(this);if(previous)S.apply(previous);};
     W.init=safely(function(){
         if(initialized)return;let stored=null;
-        try{const raw=localStorage.getItem(key);if(raw){stored=JSON.parse(raw);if(stored.schemaVersion!==2||!Array.isArray(stored.workspaces)||!stored.workspaces.length||stored.workspaces.length>5)throw new Error('工作区存档结构无效');stored.workspaces=stored.workspaces.map(ws=>({...ws,document:D.normalize(ws.document)}));}}
-        catch(e){persistenceBlocked=true;notify('error','工作区存档未加载',e.message+'。原始存档仍保留，未覆盖。');}
+        try{const raw=localStorage.getItem(key);if(raw){stored=JSON.parse(raw);if(stored.schemaVersion!==2||!Array.isArray(stored.workspaces)||!stored.workspaces.length||stored.workspaces.length>5)throw new Error('工作区存档结构无效');stored.workspaces=stored.workspaces.map(ws=>({...ws,document:D.normalize(ws.document),...(ws.versionHistory?{versionHistory:V.validate(ws.versionHistory,D.normalize.bind(D))}:{})}));}}
+        catch(e){stored=null;persistenceBlocked=true;notify('error','工作区存档未加载',e.message+'。原始存档仍保留，未覆盖。');}
         if(stored){this.workspaces=stored.workspaces;this.currentIndex=Number.isInteger(stored.currentIndex)&&stored.currentIndex>=0&&stored.currentIndex<this.workspaces.length?stored.currentIndex:0;}
         else{this.workspaces=[{id:D.id('ws'),document:S.capture(),name:window.currentRoutineData.name||'草稿 1'}];this.currentIndex=0;}
         initialized=true;F?.setCurrentWorkspace(this.workspaces[this.currentIndex].id);
-        if(stored)S.apply(this.workspaces[this.currentIndex].document);else S.observe();this.renderSidebar();
+        if(stored)S.apply(this.workspaces[this.currentIndex].document);else{S.observe();window.RoutineView.render(canvasManager.tracks,window.currentScoreReport,A.isViewingMode);}this.renderSidebar();
     });
-    W.saveCurrentState=function(){
+    W.saveCurrentState=function(versionOptions={}){
         guard();if(!this.workspaces[this.currentIndex])return;
-        const doc=S.capture(),candidate=this.workspaces.map((ws,i)=>i===this.currentIndex?{...ws,document:doc,tracks:copy(doc.tracks),routineData:copy(doc.metadata),name:doc.metadata.name}:ws);
+        const doc=S.capture(),current=this.workspaces[this.currentIndex],versionHistory=V.capture(current.versionHistory,current.document,doc,versionOptions);
+        const candidate=this.workspaces.map((ws,i)=>i===this.currentIndex?{...ws,document:doc,tracks:copy(doc.tracks),routineData:copy(doc.metadata),name:doc.metadata.name,versionHistory}:ws);
         if(persistenceBlocked)throw new Error('工作区存档损坏，已停止覆盖；请先备份并恢复存档。');
-        if(transactionDepth)pendingPersist=true;else D.write(key,{schemaVersion:2,currentIndex:this.currentIndex,workspaces:candidate.map(ws=>({id:ws.id,name:ws.name,document:D.normalize(ws.document||ws)}))});
+        if(transactionDepth)pendingPersist=true;else D.write(key,{schemaVersion:2,currentIndex:this.currentIndex,workspaces:candidate.map(ws=>({id:ws.id,name:ws.name,document:D.normalize(ws.document||ws),...(ws.versionHistory?{versionHistory:ws.versionHistory}:{})}))});
         this.workspaces=candidate;
     };
     W.executeSwitch=safely(function(index){
@@ -214,7 +219,7 @@
     window.ShareEngine.importRoutineWorkflow=importCode;
     A.shareFromHistory=safely(function(id){const r=D.readArray('gymChoreoHistory').find(r=>r.id===id);if(!r)throw new Error('成套不存在。');const code=window.ShareEngine.generateShareCode(r);return navigator.clipboard.writeText(code).then(()=>notify('success','完整口令已复制','包含动作、连接、判罚和音乐编排信息；本地音频文件需另行提供。')).catch(()=>prompt('请复制完整口令：',code));});
     if(typeof SupabaseEngine!=='undefined')SupabaseEngine.loadRoutine=safely(function(code){guard();const parsed=window.ShareEngine.parseShareCode(atob(code));if(!parsed)throw new Error('分享内容无法解析。');return S.importJSON(JSON.stringify(parsed.document));});
-    const originalUpdate=A.updateUIRoutineList.bind(A);A.updateUIRoutineList=function(){if(window.ScoringSession?.current?.status==='judging')return originalUpdate();window.ScoringSession.observe();this.runScoringEngine();window.RoutineView.render(canvasManager.tracks,window.currentScoreReport,this.isViewingMode);try{S.observe();}catch(e){notify('error','成套暂未保存',e.message);}};
+    const originalUpdate=A.updateUIRoutineList.bind(A);A.updateUIRoutineList=function(){if(window.ScoringSession?.current?.status==='judging')return originalUpdate();if(!(applying&&window.currentEScoreReport?.isFrozen&&!window.routineNeedsRecalculation&&window.currentScoreReport)){window.ScoringSession.observe();this.runScoringEngine();}window.RoutineView.render(canvasManager.tracks,window.currentScoreReport,this.isViewingMode);try{S.observe();}catch(e){notify('error','成套暂未保存',e.message);}};
     if(F){
         const enter=F.enterFlow;F.enterFlow=function(name,options={}){const already=this.getCurrentFlow()===name,result=enter.call(this,name,options);if(result&&!already){try{this._getCurrentWorkspaceState().snapshots[name]=S.capture();}catch{}}return result;};
         F.save=safely(function(name){guard();W.saveCurrentState();const state=this._getCurrentWorkspaceState();state.snapshots[name||state.currentFlow]=S.capture();this.markClean(name);return true;});

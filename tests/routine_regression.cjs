@@ -40,7 +40,7 @@ function upgraded(stored){
  run(c,'flow_state_manager.js');run(c,'controllers/workspace_controller.js');run(c,'share_engine.js');
  const canvas=read('canvas.js'),start=canvas.indexOf('clearAll: function() {'),end=canvas.indexOf('\n    },',start);
  vm.runInContext('canvasManager.clearAll='+canvas.slice(start+'clearAll: '.length,end+6),c);
- run(c,'routine_document.js');run(c,'routine_view.js');run(c,'routine_controller.js');
+ run(c,'routine_document.js');run(c,'routine_versions.js');run(c,'routine_view.js');run(c,'routine_controller.js');
  c.WorkspaceManager.init();return c;
 }
 function score(c){c.ScoringSession.begin('auto_e');c.AppController.runScoringEngine();c.ScoringSession.prepare(c.currentScoreReport);c.ScoringSession.finalize(c.currentScoreReport);return c.RoutineState.saveHistory('performance');}
