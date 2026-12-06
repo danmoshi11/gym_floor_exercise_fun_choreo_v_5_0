@@ -1,10 +1,156 @@
-# 3D开发交接：D15 / v2.7.0
+> D33第一批（2026-12-06）：以v5仓库main@22914238为基线的累计更新已整理；正式示例在examples/qin-xinyi-2025-aa，素材在assets/reference/qin-xinyi。D32工程与姿态保持；默认移除错误实验选项。此为待用户应用的本地交付，不代表GitHub已更新。详见UPDATE_D33_CUMULATIVE_LAYOUT.md和CLEANUP_GUIDE_D33.md。
 
-更新：2026-12-03（北京时间）。仓库：<https://github.com/danmoshi11/gym_floor_exercise_fun_choreo_v_4_0>。
+> D32（2026-12-06）：仅修演示视频50—57/75—78秒朝向并补末尾两跳视觉试作；路线、其余动画、音乐和总时长保持。89秒正式编号仍待辨，10处接缝提示保留。详见UPDATE_D32_TARGETED_FIXES.md。
+
+> D31（2026-12-06）：沿未改动的D30路线接回38段原舞句与14次原库技巧；整套拼接预演可播放，足位滑动和14处接缝仍待修。详见UPDATE_D31_SOURCE_ASSEMBLY.md。
+
+> D30空间复核补充（2026-12-05）：主应用/3D成套仍D29 v2.21.0；新增独立空间复核页，尚未进行路线落脚适配。详见UPDATE_D30_SPATIAL_REVIEW.md。
+
+> 当前正式进度：D29 / v2.21.0，2026-12-05；详见UPDATE_D29_ACRO_HANDOFFS.md。旧章为历史记录。
+
+> 当前正式进度：D28 / v2.20.0，2026-12-05；详见UPDATE_D28_BOW_LINKED.md。旧章保留历史。
+
+> 当前正式进度：D27 / v2.19.0，2026-12-05；详见UPDATE_D27_OPENING_RECHECK.md。下文旧章为历史记录。
+
+# 3D开发交接：D26 / v2.18.0
+
+2026-12-05（北京时间）。以完整正式D25为基线，仅交付变更文件。本节优先于以下历史。先读UPDATE_D26_SOURCE_ASSEMBLY.md、D26_SOURCE_REVIEW.md和examples/d26/README.md。
+
+新增qin_materials_d26.js含20个独立源区间试作、32.51秒/174帧；不是20个新舞蹈家族。qin_source_assembly.js为D26当前48区间清单；qin_material_catalog.js及D25清单仍作历史快照保留。当前38段非技巧均有局部试作，6段新类型匹配原库、3段原类型区间，89秒一段后弓跳仍待辨；所有专业完成质量和源精度审核未完成。
+
+阶段顺序实际为素材→route-annotations.json路线标注→48路线/53事件/96.25秒带音乐工程。路线仅源关系估计，未四角透视/米制标定；不能把根位置一致称真实路线恢复。14次技巧均用M.preset原库代表，无referenceMotion。38舞句沿2D路线绑定，水平根端点一致，但27处姿态/朝向/缺资产接缝提示保留。根连续不等于全身无缝。
+
+主素材目录76版/73ID，38源试作+23参考补编/准备+15实验粗稿；旧ID/版本/冻结评分与历史不迁移。132技巧代表、64内置过渡和历史16版/15ID技巧源示意保持，未完成全部细分变体。音乐唯一时钟不改，新工程携带从用户原视频提取0.9—97.15秒的音轨；源视频本身不打包。
+
+新增demo/qin-assembly-study.html/.js只读源/2D/3D对照，按段固定取景、全场固定镜头、独立结束停止、真实工程下载。assembly-flow.cjs实际验证主UI导入/拖放/撤销保存/重开/素材库导入和96.25秒原速播放；assembly-viewport-check.cjs验证20新素材及全段默认视野。28组697逻辑、13浏览器检查通过，零页面异常。
+
+继续优先处理：89秒羊跳/鹿结环分类、真实路线标定、27处接缝（原库与自定义骨架入口出口差异尤其明显）、刚性躯干后弯。不要悄悄改首串用户确认的后屈两周/第二串后直720；末串同类重复难度由原评分规则处理，必要时再复核两串差异。人物美化与摄影继续后置。无专业审核/完全还原声明；保持单代理，不用Luna试验。
+
+---
+
+以下为D25及更早历史，当前事实以D26为准。
+
+# 3D开发交接：D25 / v2.17.0
+
+2026-12-04（北京时间）。完整正式D24基线上应用PATCH_MANIFEST_D25.json；只交付差异文件。先读UPDATE_D25_MATERIALS_FIRST.md、D25_SOURCE_MATERIALS.md和examples/d25/README.md。本节优先于以下历史。
+
+用户要求纠正制作顺序：素材整理 → 原路线标定 → 整套组装。当前只在第一阶段推进；没有新整套工程，旧D24工程/路线仅用于历史诊断与QA。
+
+- qin_materials_d25.js：8项新独立非计分素材，19.5秒/131帧；114条源事件观察记录+17支撑几何推断帧；不宣称131个独立观察事件、专业审核或全场路线已恢复。
+- qin_material_catalog.js：44区间来源清单；33非技巧区间已有18段局部试作、15段待建；8段技巧候选分开、3已知技巧区间原库匹配。材料精度审核pending，两个后续阶段not-started。
+- 主库56版/53ID：18局部源试作默认展开、23参考补编/准备折叠、15D23实验折叠。8新项追加，旧索引/版本/ID不变，历史/内嵌副本不迁移。
+- demo/qin-materials-study.html/.js原片+双3D独立核对，固定取景与视频唯一时钟、SHA/时长核验、源帧步进与单项导出；每段停止，不自动拼接。原视频不打包/上传；录像静音。
+- 132技巧代表映射、64内置过渡、16版/15ID历史技巧源示意保持；无评分引擎/主时钟/路线驱动修改，无专业动作审核或全变体完成声明。
+- 本轮新测试tests/d25_materials.cjs和demo/materials-flow.cjs，验证明细见demo/verification/d25-*.json。全场原路线、剩余素材、精度验收、完整音乐工程仍待做。
+
+继续时先补15个素材缺段并核对8技巧候选；不能复用D23粗稿冒充细拆。按源动作含义、足部/膝/手撑变化安排事件帧；几何补帧与观察事件分开，不能放宽骨长或支点限制。人物美化和更复杂摄影后置。保持单代理模式，不使用被拒绝的Luna试验。
+
+---
+
+以下为D24及更早交接记录，当前事实与顺序以D25为准。
+
+# 3D开发交接：D24 / v2.16.0
+
+2026-12-04（北京时间）。在完整D23基线上应用PATCH_MANIFEST_D24.json。本批是业务纠偏，先读UPDATE_D24_ROUTE_FIRST.md、D24_SOURCE_REVIEW.md和examples/d24/README.md。
+
+## 当前事实
+
+- 主流程是2D真实画线→真实技巧实例选择→独立舞句分段/拖放→音乐→同一根位置的2D/3D。新画过渡线不再创建假动作，旧占位身份保留兼容。
+- route_bound_motion.js是显式v4路线绑定，默认保持源舞句身体朝向，用headingOffset显式旋转；当前只支持fixed基准，不自动按每一段路线转身。落脚/手撑固定世界支点，几何不可达/支点跳变拒绝。
+- 第一串11.5秒示例有5路线/7事件/3正常库技巧；完整核对草稿有29路线/34事件/8正常库技巧/15待识别。新例子中的技巧没有referenceMotion，未替用户勾选时间与位置确认。
+- 全场坐标是估计，尚未做原片地板角点/透视校准。不要把“根位置一致”说成“路线已还原”。20.7—21.2短示例收势是明确占位；核对草稿同段待识别。
+- 待识别段无自动舞句/难度；显式D计算和执裁拦截。基础放映未知段无小人且不结算完整D/E；自动编辑报告会标记incomplete，数值只是内部编辑参考。
+- 分类在Workbench暂存，保存时仅提交该文档的分类/2D类型/编排，存储失败回滚。空的技巧分类仍待识别，回2D选择真实动作后才获得正常映射。
+- sourceReference独立于技巧动画：普通原库技巧、待识别事件也可按显式源范围对照经SHA核验的原视频，原视频静音且不作第二个时钟。
+- 新助跑prep_roundoff_alternating_run@1独立编写；132技巧代表与64内置过渡不变；参考/准备48版45ID（包含15项D23实验粗稿），技术源示意16版15ID保持。
+- 26组649项逻辑、10项真实浏览器验证通过，零页面异常。完整不中断放映只验证11.5秒第一串；没有全96.8秒连续放映或专业动作/全场路线精度验收。实际浏览器视频无音轨。
+
+## 接下来必须做
+
+先真实路线/源动作分类，再独立舞步，最后调接缝。按D24_SOURCE_REVIEW.md依次完成15个待识别段，尤其65.5—74.7低位舞句、末串空翻和后段跳步。技巧先从原库选正确变体，缺的再新作，不能用representative()重写一个跳跃就说调用了旧库。D23七地面模板/五技术占位只留实验和历史，不可恢复为默认原片还原。
+
+保留全部既有ID、实例、旧草稿选择与历史/冻结快照。D16—D23资产模块及例子本批字节保持；不改评分规则。不要推送/部署/写线上/联系第三方。继续单代理，不Luna；手掌、美化、复杂摄像与过拟合细节后置。
+
+以下是D23及更早的历史记录；其中“当前”“已经接齐”均是旧版描述，不能覆盖以上D24纠偏结论。
+
+---
+
+# 3D开发交接：D23 / v2.15.0
+
+更新：2026-12-04（北京时间）。仓库：<https://github.com/danmoshi11/gym_floor_exercise_fun_choreo_v_4_0>。
 
 ## 当前基线
 
-完整D12上继续开发的D13。先读`UPDATE_D13_REVIEW_AND_FILE_AUDIT.md`、`PATCH_MANIFEST_D13.json`、`ASSET_COVERAGE.md`及源码。补丁仅包含相对D12新增/修改文件，不能直接覆盖原始GitHub旧版；保留此前各批配套文件。
+当前正式基线D23 / v2.15.0，先读UPDATE_D23_CONTINUOUS_720.md和PATCH_MANIFEST_D23.json。用户纠正后直720，第一串是后屈两周，要求提高效率、先接后半套；手掌/四肢过拟合修饰后置。qin_motion_revisions.js保留旧900@1、提供720@2，用户确认类型但不称专业审核。qin_motion_full_sequence.js把9—97.7秒接成40事件/88.7秒工作稿，含15非计分片段、10技术示意；2助跑/4手翻复用重定时、7地面粗稿和5技术代表占位要明确，不称全部精细还原。0.9—9秒尚未整合。
+
+新长工程保留D22原路线/实例/clip身份，位置/朝向/时间为新例子显式重编，720实例编号按用户授权纠正。原D16—D22资产和例子字节不改，不批量迁移旧选择、历史或冻结分数。新技术目录追加显式版本，旧900仍可读取/播放；普通库不显示技术。参考目录47版/44ID、技术16版/15ID；132/64默认代表保持。
+
+抖动定位：D22每帧以肢体包围框居中、fit分档缩放，又在画叠加层前恢复zoom。新demo/qin-full-study.html左固定全场、右只平面跟随髋部，竖向目标1.25、zoom4.1固定；原片显示完整画面。D22对照同步修正镜头与叠加投影。新工程用固定全场镜头，不修改旧项目镜头轨道。仍可能存在肢体过拟合/接触细节，用户明确后置。
+
+11组311项逻辑通过，26资产各1001采样和39世界交界核对；新浏览器脚本demo/qin-full-flow.cjs验证导入、变体、悬停、导出、共钟、寻帧放映、旧900兼容、相机参数、实际88.7秒对照和半速，实际结果见demo/verification/d23-*.json。完整放映用末尾寻帧，不冒称不中断全程；源视频对照才实际不中断88.7秒。
+
+接下来先把5技术模板和7地面粗稿逐段替换成源动作细拆，确认跳跃类型与91.2—93.8秒分段，再接0.9—9秒；不能拿工作稿称完整专业还原。继续保留单代理工作，不Luna、不推送/部署/线上写入。
+
+以下为D22及更早历史合同；以上述D23状态为准。
+
+当前正式基线D22 / v2.14.0，从完整D21继续。先读UPDATE_D22_LONG_SEQUENCE.md和PATCH_MANIFEST_D22.json。用户要求每批增加推进量，先统一以前配色并接成长段。本批一次接46.9—49.65秒踺子、后手翻、后直转体/落地缓冲三段，共49帧/47源事件；不是新增非计分舞步。末段900度/5.401仅为工作假设，twistCountConfirmed=false，不能当正式动作或计分认定。下一步从49.65秒继续并补16.4—21.2技巧串。
+
+qin_motion_tumbling.js只导出technicalAssets，绑定器在原2.403/4.101-tuck之后追加3.106/3.107/5.401显式变体。参考舞句32版/29ID不变，技术源示意另5版/5ID。132技巧默认映射、64内置过渡保持。新资产局部坐标加sourcePlacement复现示例位置；原D16—D21资产和例子字节保持，原instanceId/clipId/选择/冻结报告不迁移。
+
+MotionRenderer默认observationGuides=true，统一旧预览、PoseStudio/FloorStudio、主编排、放映和五历史对照页；关闭主窗口开关仍恢复原配色。仅显示层，不改关节或评分，不重命名旧版本。新demo/qin-tumbling-study.html按全身包围范围居中且CameraTrack.fit，避免高处腿脚出框。它仍是有界俯仰的环绕相机，不是自由飞行；视角/配色开关不写入工程或镜头轨道。
+
+examples/d22/qin-continuous-21-49.gymproject是21.2—49.65秒28.45秒、12事件，保留D21原9路线/2技巧及7clip，仅追加3真实技巧候选。qin-tumbling-pass.gymproject是43.8—49.65秒5.85秒。文件报告留空，导入网页可能按候选自动计算草稿D，非运动员比赛分数。原片/音乐不在包里。9—16.4秒可单独对照，16.4—21.2缺段不能删掉后冒称完整原版。
+
+10组276项逻辑通过，新浏览器脚本demo/qin-tumbling-flow.cjs覆盖导入/三变体/悬停/下载/音乐/长播放/五历史页颜色/五视角/源视频完整长段/半速技巧串。实际浏览器结果见demo/verification/d22-*.json。900度只是推断假设，不用更多帧数或测试通过冒充专业审核；准确周数、米制场地、完整原版、胸腰/足尖等仍待完善。保持单代理直接制作，不重新自动分派Luna，不推送/部署/写线上。
+
+以下为D21及更早历史合同；以上述D22状态为准。
+
+当前正式基线D21 / v2.13.0，从完整D20继续；先读UPDATE_D21_ACRO_ENTRY_VIEWS.md和PATCH_MANIFEST_D21.json。本批43.8—46.9秒，分为16帧非计分助跑/趋步和12帧前团分腿落候选，后者通过4.101-tuck真实实例显式选择，不能作为过渡。下一段从46.9秒继续观察踺子/后手翻/后空翻，具体类型/转体周数尚未认定。不要用原始GitHub版本冒充当前基线，不合并Luna试验。
+
+qin_motion_acro_entry.js分别导出assets与technicalAssets，绑定器追加新候选并保留2.403。新资产局部原点归零，motionStudy.sourcePlacement只供示例/对照部署；普通选择不自动应用比赛位置。各关节与contacts一起平移，世界交界误差小于1e-8米。MotionPlan连接诊断改按v4动作实际髋部端点判断，真实错位仍警告，未改评分。原D16—D20资产/例子、instanceId/clipId/旧选择及冻结分数保留。
+
+参考舞句32版/29ID，技巧源示意另2版/2ID；132技巧代表映射、64内置过渡保持。examples/d21/qin-continuous-21-46.gymproject为21.2—46.9秒25.7秒9事件，另有3.1秒短段。文件报告初始留空，网页仍可能按原引擎计算候选草稿D分；不代表原片比赛成绩。技术示意关节编辑界面仍待做。
+
+motion_observation_guides.js是纯观察叠加；motion_renderer默认关闭，Workbench和Stage默认开启蓝L/橙R/前向参考，可用“左右与朝向”关闭。开关不持久化至工程或镜头轨道，不改姿态/时钟/评分；侧别沿用rig身份，不做解剖学认定。既有拖动环绕/滚轮缩放不变，俯仰0.15—1.5弧度，不是自由飞行/任意平移/滚转。Stage手动观察暂停自动接管，恢复镜头按钮返回轨道且继续播放。人物比例与胸腰模型仍不改。
+
+demo/qin-acro-entry-study.html增加五种预设，可暂停旋转；源video/音轨唯一时钟，sourcePlacement加在所有关节/轨迹上。新13项浏览器流程及D20前5项、9组262项逻辑回归通过；未重跑全部历史浏览器套件或专业核验。下一步严格观察后续动作，不猜周数；16.4—21.2技巧串、原路线米制标定、音乐整套与专业审核仍待补。
+
+以下为D20及更早历史合同；以上述D21状态为准。
+
+当前正式基线D20 / v2.12.0，从完整D19继续；先读UPDATE_D20_CORNER_PHRASE.md和PATCH_MANIFEST_D20.json。本批仅新增36.4—39.4秒、39.4—43.8秒两个非计分舞句（24/30帧），不重写D19技巧绑定或任何旧资产。下一段从43.8秒后的助跑/技巧继续，先识别实际动作，不能用舞步替代技巧。
+
+qin_motion_corner_phrase.js导出两个新ID；index.html与ChoreographyEditor仅追加加载/目录。参考舞句现31版/28ID，技巧源示意另1版/1ID；132技巧默认代表映射、64内置过渡保持。普通舞句仍支持独立悬停、分段、拖放和内嵌编辑；整套音乐仍与播放共钟。
+
+examples/d20/qin-corner-phrase.gymproject是7.4秒新选段。qin-continuous-21-43.gymproject是21.2—43.8秒连续22.6秒；保留D19原有路线、动作实例、时间绑定、referenceMotion、clipId和全部内嵌副本，只追加2条非计分路线。示例文件报告留空，主网页可按既有候选技巧计算草稿D分；不是运动员官方难度/成绩。
+
+demo/qin-corner-study.html以原片为唯一主时钟，按源时间调整对照取景以适应后段镜头拉远；取景不是米制路线测量。demo/qin-corner-flow.cjs验证完整新流程。D17/D18/D19脚本的旧目录数量断言改为下限，新增资产不再使历史演示误报；原顺序与索引保持。本批未重跑D17/D18全浏览器流程，D19仅定向复核前5项。
+
+以下为D19及更早历史合同；以上述D20状态为准。
+
+
+当前正式基线D19 / v2.11.0，从完整D18继续。先读UPDATE_D19_TURN_EXIT.md与PATCH_MANIFEST_D19.json。本批新增31.55—33.65秒高举腿扶足立转候选、33.65—36.4秒退出舞步，共45帧；示例可连续播放21.2—36.4秒15.2秒。下一段从36.4秒继续，16.4—21.2秒技巧串仍缺细拆。仍由单代理直接观察、制作、对照和测试，不调用Luna试验。
+
+### D19技巧示意合同
+
+- qin_motion_turn_exit.js分别导出technicalAssets（候选技巧）和assets（非计分舞步）。普通参考库现29版/26ID，技巧示意另1版/1ID；132技巧默认映射和64内置过渡保持。
+- technical_study_binding.js只在用户显式选变体时，把完整关键帧副本放进对应motionPlan.actions[].referenceMotion；variantId为source-study:<assetId>@<version>，保留skillId和instanceId。当前候选仅2.403。候选匹配不是自动识别、专业难度认定或计分授权。
+- MotionPlan.compile校验角色、候选编号、版本键和固定路线锚点，输出真实技巧事件及customMotion；movement=false，不转为过渡。独立内嵌版本不随动作库更新替换。默认代表映射不变；切回原变体显式移除referenceMotion。
+- Workbench“变体”列增加候选技巧选项；选择后仍需确认时间/位置。切换示意不改动作目录的难度值、扣分和冻结评分。分类状态classificationConfirmed始终未自动改成true。
+- ChoreographyPlan.assignCustom与compile都拒绝technical-reference角色，普通舞句库不显示它。不能把高举腿立转当舞蹈片段避开技巧实例。
+- 内嵌技巧示意支持工程导入/导出与放映；本批未加入技巧示意的关节编辑界面。普通舞句仍可在原PoseStudio编辑、悬停及拖入。
+- 新示例文件内含候选2.403真实技巧实例，D/E报告留空；导入主网页后，原有引擎可能计算当前候选草稿D分，切换视觉变体不改该D报告。它不代表对原视频难度或成绩的判断。原片来源/观察/推断与未核验标记见examples/d19/。
+
+以下为D18及更早的历史说明；以上述D19合同为准。
+
+
+当前正式版本为D18 / v2.10.0，从完整D17重新制作27.9—31.55秒舞句，未合并已被用户拒绝的Luna试验。先读UPDATE_D18_REBUILT_TRAVEL.md和PATCH_MANIFEST_D18.json。保持单代理、短段看图理解动作→编写→同步对照→验证的工作方式，不再自动分派Luna。D17原资产/骨架/示例完整保留。
+
+新增qin_motion_followthrough.js：ref_qin2025_forward-step-armline-study v1，23帧、3.65秒，参考目录28版/25ID。demo/qin-forward-study.html用同一源视频时钟展示两个观察角；demo/qin-forward-flow.cjs进行真实导入/拖放/编辑/导出/音乐播放/原片核验与同步录屏。examples/d18/qin-forward-continuous.gymproject为21.2—31.55秒10.35秒选段；不含视频、音频或完整技巧串。下一段从31.55秒继续，先识别后续动作类型；不要将它混进非计分舞句。躯干仍是刚性段，只使用现有四元数整体倾斜，人体外观/脊柱改造后置。
+
+以下为此前D17及历史合同；与当前状态冲突时以上述D18说明为准。
+
+
+完整D16上继续开发的D17。先读`UPDATE_D17_NEXT_DANCE.md`、`QIN_CONTINUATION_D17.md`、`PATCH_MANIFEST_D17.json`、`ASSET_COVERAGE.md`及源码。补丁仅含相对D16变更；历史章节保留，D17续接说明优先。不能把原始GitHub旧版当作D16。
 
 用户流程：2D画路线/标注动作 → 音乐与动作编排 → 过渡分段与舞句 → 保存 → 完整放映。要求预设小人示意、可靠性优先、动作列表细节完整。用户已明确：技巧串的间接连接和舞句/走步/技巧之间的衔接都要做。
 
@@ -166,3 +312,76 @@ ReferenceVideo为Workbench局部details，SHA匹配当前编排事件provenance�
 
 
 D15交付前新增修复：Workbench.change/ChoreographyEditor.change对数字/路线字段使用changingFields重入保护，避免活动input在innerHTML重绘时原生blur/change再入，造成DOM移除异常和时间回退。Workbench音频/倍率不被此同步字段保护阻塞。最终浏览器断言3→6秒在输入、compiled.duration、保存document和实际导出.gymproject中一致，完整播放6秒；不要只检查播放成功而不查目标时长。
+
+## D16 续接说明（本节优先）
+
+用户明确指出：原舞句太慢、位移和速度不匹配、旋转不足。D15完成的是功能链路和粗略示意，并非原视频动作还原。用户随后授权先尝试短段还原，不继续堆通用资产数量。
+
+新增qin_motion_study.js，上传源视频9.0—13.4秒，36个观察事件；18帧/1.8秒与19帧/2.6秒两个v4子段，共享局部坐标原点，交界15关节一致。ID为ref_qin2025_turn-knee-study与ref_qin2025_turn-step-study，均v1；不替换旧ID/版本。当前参考目录24版/21ID，原132/64内置数量不变。连续朝向保存在motionStudy.observations的unwrapped数值中，再用小于180°间隔四元数关键帧保留运动路径，未修改旧最短路径插值。整圈能力另有工程测试，不把这段当FIG转体难度。
+
+motionStudy按事件保存源秒数、可见观察、推断根位置/朝向/支撑与置信边界。米制位置未标定，单机位左右腿遮挡、支点和角度仍推断。姿态不再均匀拉长；不额外插0.24秒保持，只有相邻足位置一致区间锁点。固定锚点允许内部局部根位移；两子段共享原点，不重归零后一段。用户若单独拖放/改朝向/改锚点，仍要重新核对交界，不能称任意无缝。
+
+只读demo/qin-study.html + qin-study.js三栏显示源视频/D15/D16。SHA验证，固定区域等比例裁切放大、原速/半速/源帧步进/seek；直接源video.currentTime和源音轨唯一时钟，不改变主编排音乐时钟，也不上传/保存源视频。需浏览器H.264解码。main目录脚本加载并在ChoreographyEditor参考库增加两项；旧数据/实例/历史/评分不迁移。examples/d16含库、观察记录、成套JSON和无音乐.gymproject。两项为连续舞句的子段，不作两项全新编舞计数。
+
+测试：tests/d16_motion_study.cjs 17项；加既有480项共497。demo/qin-study-flow.cjs 12场景 + 最终D15主流程21回归，实际33场景/0页面异常；没有重跑历史全部202浏览器场景。最终源视频对照后修正手臂伸展、提膝小腿方向和取景，再验证。证据demo/verification/d16-*.json；演示视频静音，页面可播放原片音轨。
+
+后续必须以QIN_MOTION_STUDY_D16.md为当前质量状态：手臂轨迹/肩髋扭转/脚尖/接触面/真实距离/精确转角仍不准，没有像素误差标注集或专业动作审核。先对本短段做2D关节点和落脚标注、场地/相机标定，再拟合3D并同时间对照；不要一口气生成其他大量舞句并称已还原。完整原版成套、全部技巧变体、自动推理入口仍未完成。
+
+## D17续接说明（本节优先）
+
+用户认可短段试作方向并授权继续；随后特别提示：不是帧多就准确，要理解编舞在做什么。允许适当降低帧密度。人物更漂亮/真实的改造明确留到后续，本批未改MotionRig/FloorMotion/Renderer或骨架比例。
+
+新增qin_motion_continuation.js：13.4—16.4秒近原地摆臂脉冲/点脚（20帧）、21.2—24秒轻弹交叉步/后展收腿（21帧）、24—27.9秒收放臂侧步/屈膝后摆腿（24帧）。64个不同源时刻、65帧；新ID分别ref_qin2025_pulse-point-study、ref_qin2025_rebound-arch-study、ref_qin2025_side-kick-study，均v1。最后稳定ID沿用kick字样，展示名及动作解释是屈膝后摆腿。同步观察后修正了未交付试稿的直腿前踢误解；不能把当前解释称专业分类。
+
+motionStudy.intent保存动作含义、支撑意图和人工选事件时刻；原观察与几何推断分开。第一段根几乎原地，不使用六步1.8米模板；轻弹释放支点；后摆腿先把髋转到支撑脚上方，另腿向后屈膝抬脚。真实米制几何/深度/遮挡腿仍未标定。13.4秒复制D16末姿态和局部原点，接成9—16.4秒7.4秒；24秒共同15关节/支撑一致，接成21.2—27.9秒6.7秒。16.4—21.2技巧串未制作，不插舞句补洞，不拼接称原版整套。
+
+main index与ChoreographyEditor追加三个独立资产。参考目录27版/24ID；原132/64不变。D16原代码/例子字节不改；D16/D15演示脚本仅调整目录数量断言以兼容追加，不减少验证。示例examples/d17提供两份独立.gymproject/JSON、库与观察记录，均无音乐/技巧/冻结评分。悬停、分段、拖放、内嵌副本及实例/版本/评分/历史继续原合同。
+
+只读对照demo/qin-next-study.html/.js：source SHA与时长核验，源video+原音轨唯一时钟，可切后续3秒、技巧串后6.7秒、接上D16的7.4秒。旧沿线版通过MotionRenderer/TravelMotion实际采样；旧23.7—24秒空档明确无映射。3D各自跟随人物，地面线显示局部根轨迹；按区间调整观察角度但未标定源摄像机。源视频不打包、不上传，不改变主编排音乐时钟。录屏静音，页面可播放源音轨。
+
+验证19套逻辑514项，本批17项含各1001采样、交界、轻弹离地、屈膝后摆与支撑腿；浏览器demo/qin-next-flow.cjs 13场景+D16 12+D15基础21，共46，0页面异常。源画面修正后重跑新17项与三个浏览器套件；没有重跑历史所有202浏览器测试。近直腿IK epsilon边界0.28mm差异，断言0.5mm，未放宽骨长/锁点/穿地；并非动力学证明。交付记录见demo/verification/d17-*.json。
+
+接下来可续27.9秒后绕臂行进；31.7秒附近单腿转体须核对类型/周数并走技巧身份/计分规则。模型美化以后统一做身体轮廓/比例、手脚/朝向辨识、伸展、肩髋扭转与重心脚尖表现，别只换外壳。继续保持旧资产/实例/音乐时钟/评分冻结，不自动迁移。完整成套、源相机/真实位移、全技巧变体、专业动作审核/动力学/自动视频推理仍未完成。
+
+
+## D27接续：开场复核版已接入，旧版本保持
+
+当前为D27/v2.19.0。主要模块qin_opening_d27.js；新工程examples/d27/qin-assembly-review.gymproject，核对页demo/qin-opening-review.html，生成scripts/build-d27-opening.cjs，逻辑tests/d27_opening.cjs，浏览器demo/opening-flow.cjs。只更新新工程0.9—9秒三段，9—16.4秒保持已有舞句。track/instance/clip身份保持，音乐与报告保留。下一步仍应做源场地标定、未辨跳跃、其余27处接缝和视觉逐句验收，不按帧数宣称还原完成。
+
+逐项清单见UPDATE_D27_OPENING_RECHECK.md，实际验证见demo/verification/d27-validation-summary.json。
+
+
+## D28当前交付与接续
+
+当前D28/v2.20.0。模块qin_bow_d28.js、生成scripts/build-d28-linked.cjs；工程examples/d28/qin-assembly-review.gymproject；核对页demo/qin-bow-linked-review.html；逻辑tests/d28_bow_linked.cjs；自动化demo/bow-linked-flow.cjs、demo/bow-detail-flow.cjs、demo/bow-linked-viewport.cjs。重点修复14.4—16.4俯身，并接通助跑入口；连续预览至31.55秒。route_bound_motion的朝向元数据已修正，关节几何不变。其余26处接缝、89秒待辨跳跃和全场路线标定仍未完成。
+
+逐项变化与边界见UPDATE_D28_BOW_LINKED.md；验证见demo/verification/d28-validation-summary.json。
+
+
+## D29接续：技巧串骨架与入口参数
+
+当前D29/v2.21.0。新增acro_playback.js，修改motion_plan、motion_renderer、motion_workbench以支持可选acroPlayback配置；旧默认渲染不变。scripts/build-d29-handoffs.cjs生成3个几何适配版本、统一骨架工程和qin_handoffs_d29.js。工程examples/d29/qin-assembly-review.gymproject，核对页demo/qin-acro-handoffs-review.html，测试tests/d29_acro_handoffs.cjs。三串13处实际边界检查通过，提示26→16；剩余转体、跳步、舞句朝向、89秒分类与源路线标定继续处理。注意配置切回默认会失去原专用入口参数，可重新导入原交付工程恢复。
+
+逐项内容与边界见UPDATE_D29_ACRO_HANDOFFS.md；验证见demo/verification/d29-validation-summary.json。
+
+## D30接续：先空间，再落脚和髋轨迹，再拼3D
+
+复核页demo/qin-spatial-review.html，数据examples/d30/qin-spatial-route-review.json，证据camera-ground-evidence.json，生成scripts/build-d30-spatial.cjs。35支撑区观察/32跨视图映射/3明确时间插值；4角拟合、5角留出检查。notRoutineDocument与readyFor3DAssembly=false必须保持。复核格式仅供此页导入，不能当.gymproject。D29全部工程/资产字节保持。下一步补开场空间观察，重作49.65—60.2秒步幅/落脚，其他段由支撑区求髋轨迹，再重新计算三串动作入口与落地适配；不得直接拉长现有素材或解除支点来通过校验。
+
+## D31接续：路线保持、原动画保持
+
+当前示例examples/d31/qin-source-route-assembly.gymproject，核对页demo/qin-source-route-assembly.html；生成scripts/build-d31-source-assembly.cjs。source_route_motion.js为显式原动画沿线预演，保留所有局部关节，仅作位置及整体朝向处理；sourceContactHints不能冒充contactWorld世界锁定。不要启用或交付已撤回的通用步态替换、不要重画D30路线。下一步按原视频动作语义处理接缝与支点，14处接缝提示、36段支点漂移警示、89秒分类待办均保留。若要修改舞句，新增独立版本并保留旧ID/选择；不把评分与历史数据跟随视觉编辑重算。新模式支持导入、投放、撤销与保存重开；修改绑定时必须检查D30几何及时间映射。
+
+## D32后续接手约束
+
+用户已认可D31前半套及其他部分，只允许两处朝向与末尾两跳定向修订。D32已补19关键帧/两段不同技术试作，保留第一跳待辨身份。读取examples/d32/qin-targeted-fixes.gymproject、UPDATE_D32_TARGETED_FIXES.md与验证报告；不要从GitHub原始版或D29重做。D30空间文件、48轨53事件与96.25秒时长未改；旧38素材载荷保持。新字段sourceRoute.headingKeyframes用于实例朝向；sourcePreview用于明确未分类的技术视觉试作；两者不能改变D/E。
+
+未来“动作后停顿秒数”是待办，本次没有实现；不要给当前成套强加停顿。现有10处接缝与局部足位漂移属于已知限制，后续仅在用户指出的范围修订。
+
+## D33接手重点
+
+基线从旧v4切换到用户确认的v5仓库main提交22914238a03ec3291e878d0723d96dda8a3269ab；仓库D15清单匹配，D16—D32累计内容按运行依赖筛选。交付D33累计包可直接叠加该v5版本，不要再要求用户逐个安装旧补丁。当前待应用代码应以本批源码及PATCH_MANIFEST_D33为准；GitHub仍未由助手推送。
+
+正式示例统一examples/qin-xinyi-2025-aa，主工程project.gymproject唯一可编辑，派生2D/表格/播放引用由scripts/build-qin-example.cjs生成。素材归assets/reference/qin-xinyi。不要重新导入D23错误整套或把其15舞句/16技术试作放回默认库；旧内嵌内容兼容验证须保留。
+
+另修复复制成套丢音频附件：ProjectSession在新工作区登记不可变File，镜头深复制，原成套保持；修复前后浏览器证据存docs/verification/d33。下一批可做纯数据格式迁移与更全面的历史工具归档，当前不批量删除媒体、controllers、后台及SQL。

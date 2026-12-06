@@ -10,7 +10,8 @@
   const plan=M.compile(doc,p);
   if(plan.events.some(e=>e.missingChoreo))throw Error('所选过渡资产引用失效，请先在编排窗口修复。');
   if(plan.events.some(e=>e.skillId&&(!e.confirmed||!e.asset)))throw Error('请先确认所有技巧的时间、位置和动画变体，再保存编排。');
-  const e=doc.reports?.e,diagnostics=[],events=[];
+  const incomplete=plan.events.some(e=>e.unresolved);if(incomplete&&!options.dOnly)throw Error('仍有待识别片段，不能关联整套E分；可使用不结算D/E的编排预览。');
+  const e=doc.reports?.e,diagnostics=[],events=[];if(incomplete)diagnostics.push(plan.events.some(e=>e.unresolvedPreview)?'组成尚未完成：待识别片段仅作明确标记的非计分视觉试作，整套D/E不结算。':'组成尚未完成：待识别片段不生成姿态，整套D/E不结算。');
   const source={routineId:doc.id,revision:doc.revision||0,performanceId:options.dOnly?null:e?.performanceId||null,scoreInputKey:options.dOnly?null:e?.inputKey||null,...(options.dOnly?{presentationMode:'d-only'}:{}),
    timingPolicy:'presentation-v1: 示意时间段；动作/路线结束记入，全局艺术在末尾记入；不是比赛真实判罚时刻',timingSnapshot:clone(p)};
   let mode=options.dOnly?'d-only':'unscored',finalScore=null;if(options.dOnly)diagnostics.push('基础整套播放：仅列示D分，不使用或改写E报告。');
@@ -62,7 +63,7 @@
   if(plan.warnings.length)diagnostics.push(...plan.warnings);
   const nd=doc.reports?.result?.neutralDeduction;
   return freeze({format:'gymchoreo/performance-replay',schemaVersion:1,source,document:doc,events,duration:plan.duration,
-   score:{mode,finalScore,d:finite(doc.reports?.d?.totalD)?doc.reports.d.totalD:null,nd:finite(nd)?nd:null},diagnostics});
+   score:{mode,finalScore,...(incomplete?{compositionIncomplete:true}:{}),d:!incomplete&&!doc.reports?.d?.incomplete&&finite(doc.reports?.d?.totalD)?doc.reports.d.totalD:null,nd:finite(nd)?nd:null},diagnostics});
  }
  function sample(bundle,time){
   if(!finite(time))throw Error('放映时间无效。');const t=Math.min(bundle.duration,Math.max(0,time));

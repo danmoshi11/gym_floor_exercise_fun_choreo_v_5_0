@@ -1660,7 +1660,8 @@ const AppController = {
 
     openModal: function(track) {
         if (track.type === 'transit') {
-            canvasManager.updateTrackSkills(track.id, [{nameZh: ["移动路线"], difficulty: "-"}], 'direct');
+            // A newly drawn transition is an empty non-scoring route, not a fake skill.
+            if(!track.skills.length)canvasManager.updateTrackSkills(track.id, [], 'direct');
             this.updateUIRoutineList();
             return;
         }
@@ -2571,13 +2572,14 @@ const AppController = {
 
     runScoringEngine: function() {
         const report = ChoreographyEngine.calculateDScore(canvasManager.tracks);
+        const unresolved=canvasManager.tracks.filter(t=>window.CompositionReview?.pending(t));if(unresolved.length){report.incomplete=true;report.unresolvedTrackIds=unresolved.map(t=>t.id);report.warnings.unshift('尚有'+unresolved.length+'段未识别，当前数值仅供编辑，不是完整成套D分。');}
         (report.trackReports || []).forEach(detail => {
             const track = canvasManager.tracks.find(t => t.id === detail.id);
             if (track) { track.cvValue = detail.cvValue; track.dmtBonus = detail.dmtBonus; }
         });
         let totalND = ScoringSession.neutralDeduction();
 
-        document.getElementById('score-totalD').innerText = report.totalD.toFixed(2);
+        document.getElementById('score-totalD').innerText = report.incomplete?'待识别':report.totalD.toFixed(2);
         document.getElementById('score-dv').innerText = report.dv.toFixed(2);
         document.getElementById('score-cr').innerText = report.cr.toFixed(2);
         document.getElementById('score-cv').innerText = report.cv.toFixed(2);

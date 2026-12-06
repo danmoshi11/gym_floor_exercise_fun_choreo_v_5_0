@@ -83,6 +83,7 @@
         },
 
         begin: function (mode, skipAnimation) {
+            window.CompositionReview?.assertScorable(this.tracks());
             if (this.current && this.current.status === 'judging') {
                 throw new Error('请先完成或取消当前执裁。');
             }

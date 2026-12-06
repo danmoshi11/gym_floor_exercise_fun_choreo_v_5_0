@@ -298,3 +298,10 @@ Playwright官方说明：[浏览器上下文隔离](https://playwright.dev/docs/
 
 
 C版兼容更新：历史卡片与E分历史弹窗同时识别新版数据属性和旧版按钮；仍须保留前一份演示包的 demo-support.cjs、package.json 等配套文件。
+
+
+## D33累计整理验证
+
+`node d33-release-flow.cjs --headless --record --reference-video /path/to/original.mp4`验证主页面及正式示例的96.25秒整套。`node d33-example-library.cjs --headless`验证示例入口、派生文件和复制工作区的音乐附件隔离。`node d33-release-viewport.cjs --headless`检查固定机位下的可见范围。依赖Playwright及其浏览器；可以用--executable指定本地Chromium。测试默认使用本地CDN夹具并拦截外部写入，不连接生产数据库做修改。
+
+本批默认参考舞句69版本及2个当前技术视觉试作，工程与D32字节一致。不要重新运行或恢复被剔除的D23粗拼接脚本来生成正式示例。主工程变化后由scripts/build-qin-example.cjs生成关联导出。

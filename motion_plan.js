@@ -3,6 +3,8 @@
   'use strict';
   const C=typeof module==='object'&&module.exports?require('./choreography_assets.js'):root.ChoreographyAssets,CP=typeof module==='object'&&module.exports?require('./choreography_plan.js'):root.ChoreographyPlan;
   const Travel=typeof module==='object'&&module.exports?require('./travel_motion.js'):root.TravelMotion;
+  const Review=typeof module==='object'&&module.exports?require('./composition_review.js'):root.CompositionReview;
+  const RB=typeof module==='object'&&module.exports?require('./route_bound_motion.js'):root.RouteBoundMotion,Rig=typeof module==='object'&&module.exports?require('./motion_rig.js'):root.MotionRig;
   const clone=x=>JSON.parse(JSON.stringify(x)),finite=n=>typeof n==='number'&&Number.isFinite(n),clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
   const baseAssets=Object.freeze({
     '3.106':Object.freeze({kind:'roundoff',name:'踺子',facing:'travel',exitFacing:'reverse',variant:'standard',duration:.9}),
@@ -1610,7 +1612,7 @@
   const assets=Object.freeze({...baseAssets,...extensions,...additions,...d6Assets,...d7Assets});
   const preset=id=>Object.hasOwn(assets,id)?assets[id]:null;
   function documentOf(input){const d=input?.document||input;if(!d||d.format!=='gymchoreo/routine'||d.schemaVersion!==2||!Array.isArray(d.tracks)||d.tracks.length>100)throw Error('需要 v2 成套文档。');return d;}
-  function identities(doc){const ts=new Set(),ss=new Set();for(const t of doc.tracks){if(!t||typeof t.id!=='string'||!t.id||ts.has(t.id)||!Array.isArray(t.skills)||t.skills.length>100||!Array.isArray(t.points)||!t.points.length||t.points.length>20000||t.points.some(p=>!p||!finite(p.x)||!finite(p.y)))throw Error('路线 ID 或坐标无效。');ts.add(t.id);for(const s of t.skills){if(!s||typeof s.id!=='string'||typeof s.instanceId!=='string'||!s.instanceId||ss.has(s.instanceId))throw Error('动作需要唯一 instanceId，请先用新版主网页保存。');ss.add(s.instanceId);}}}
+  function identities(doc){const ts=new Set(),ss=new Set();for(const t of doc.tracks){if(!t||typeof t.id!=='string'||!t.id||ts.has(t.id)||!Array.isArray(t.skills)||t.skills.length>100||!Array.isArray(t.points)||!t.points.length||t.points.length>20000||t.points.some(p=>!p||!finite(p.x)||!finite(p.y)))throw Error('路线 ID 或坐标无效。');ts.add(t.id);for(const s of t.skills){if(t.type==='transit'&&s&&!s.id&&s.difficulty==='-'&&s.nameZh?.includes('移动路线'))continue;if(!s||typeof s.id!=='string'||typeof s.instanceId!=='string'||!s.instanceId||ss.has(s.instanceId))throw Error('动作需要唯一 instanceId，请先用新版主网页保存。');ss.add(s.instanceId);}}}
   function defaultAction(s,i,n){return {instanceId:s.instanceId,skillId:s.id,timeStart:i/n,timeEnd:(i+1)/n,pathStart:i/n,pathEnd:(i+1)/n,facing:'auto',variantId:preset(s.id)?.variant||'unavailable',confirmed:false};}
   function create(input,dimensions={width:800,height:800}){
     const d=documentOf(input);identities(d);let cursor=0;
@@ -1622,13 +1624,22 @@
       if(sync&&finite(sync.startTime)&&finite(sync.endTime)&&sync.endTime>sync.startTime){start=sync.startTime;end=sync.endTime;}
       cursor=Math.max(cursor,end);return {trackId:t.id,start,end};
     });
-    return {schemaVersion:1,dimensions:{width:dimensions.width,height:dimensions.height,margin:1/14},bindings,actions:d.tracks.flatMap(t=>t.skills.map((s,i)=>defaultAction(s,i,t.skills.length)))};
+    return {schemaVersion:1,dimensions:{width:dimensions.width,height:dimensions.height,margin:1/14},bindings,actions:d.tracks.filter(t=>t.type!=='transit').flatMap(t=>t.skills.map((s,i)=>defaultAction(s,i,t.skills.length)))};
   }
   function pointAt(points,u){
     if(points.length===1)return {...points[0],heading:0};
     const lengths=points.slice(1).map((p,i)=>Math.hypot(p.x-points[i].x,p.z-points[i].z)),total=lengths.reduce((a,b)=>a+b,0);if(!total)return {...points[0],heading:0};let left=clamp(u)*total;
     for(let i=0;i<lengths.length;i++){const n=lengths[i];if(!n)continue;if(left<=n+1e-9){const a=points[i],b=points[i+1],f=clamp(left/n);return {x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f,heading:Math.atan2(b.z-a.z,b.x-a.x)};}left-=n;}
     const i=lengths.findLastIndex(n=>n>0),a=points[i],b=points[i+1];return {...points.at(-1),heading:Math.atan2(b.z-a.z,b.x-a.x)};
+  }
+  // Explicit visual study on a saved route. It never adds a skill or changes scoring.
+  function attachSourceStudy(event,asset,settings,context){
+    const api=typeof module==='object'&&module.exports?require('./source_route_motion'):root.SourceRouteMotion;
+    if(!api||asset?.schemaVersion!==4||asset.motionStudy?.role!=='technical-reference')throw Error('沿线技巧试作需要明确的v4技巧参考资产。');
+    Rig.validate(asset);if(event.skillId&&!asset.motionStudy.candidateSkillIds?.includes(event.skillId))throw Error('沿线技巧试作编号与动作实例不匹配。');
+    api.validate(asset,context,settings.routeBinding,settings);
+    event.customMotion=clone(asset);event.choreo={headingOffset:settings.headingOffset||0,sourceRoute:clone(settings.sourceRoute),mirror:false};event.routeBinding=clone(settings.routeBinding);event.routeContext=context;event.technicalStudy=true;
+    event.asset={kind:'custom-keyframes',name:asset.name,duration:asset.duration,status:'source-observed-visual-study',variant:'source-study:'+asset.assetId+'@'+asset.assetVersion};
   }
   function compile(input,sourcePlan){
     const d=documentOf(input);identities(d);const p=sourcePlan||d.metadata?.motionPlan;
@@ -1643,6 +1654,7 @@
       const points=t.points.map(a=>({x:(a.x/dim.width-dim.margin)/(1-2*dim.margin)*12-6,z:(a.y/dim.height-dim.margin)/(1-2*dim.margin)*12-6}));
       if(points.some(a=>Math.abs(a.x)>6.001||Math.abs(a.z)>6.001))warnings.push('路线 '+t.id+' 包含场外位置。');
       const path={id:t.id,start:b.start,end:b.end,points};paths.push(path);
+      if(t.compositionRole==='unresolved'||t.compositionRole==='technical'&&!t.skills.length){if(t.skills.length)throw Error('待识别路线不能携带已计分技巧，请先确认分类。');const event={trackId:t.id,instanceId:t.id+':unresolved',skillId:null,name:'待识别：'+(t.sourceLabel||'动作/舞步'),start:b.start,end:b.end,pathStart:0,pathEnd:1,asset:null,movement:false,defaultMovement:false,unresolved:true,confirmed:false,...(t.sourceReference?{sourceReference:Review.reference(t.sourceReference)}:{})};if(t.sourcePreview!=null){if(t.sourcePreview.schemaVersion!==1||t.sourcePreview.unresolvedAcknowledged!==true)throw Error('待识别视觉试作需要明确保持未识别状态。');attachSourceStudy(event,t.sourcePreview.asset,t.sourcePreview,{points,pathStart:0,pathEnd:1});event.unresolvedPreview=true;}events.push(event);warnings.push('路线 '+t.id+' 尚未识别，不计入已确认技巧，也不自动替换为舞步。');continue;}
       if(t.type==='transit'||!t.skills.length){events.push({trackId:t.id,instanceId:t.id+':transit',skillId:null,name:'移动／过渡',start:b.start,end:b.end,pathStart:0,pathEnd:1,asset:null,movement:true,defaultMovement:true,facing:'travel',confirmed:false});continue;}
       let prevEnd=0,prevPathEnd=0,previousAsset=null;
       t.skills.forEach((s,i)=>{
@@ -1651,9 +1663,14 @@
         const nums=[a.timeStart,a.timeEnd,a.pathStart,a.pathEnd];if(nums.some(n=>!finite(n)||n<0||n>1)||a.timeStart>=a.timeEnd||a.pathStart>a.pathEnd||a.timeStart<prevEnd-1e-8||a.pathStart<prevPathEnd-1e-8)throw Error('动作时间重叠、顺序或路线比例无效。');
         if(!['auto','travel','reverse'].includes(a.facing))throw Error('动作朝向无效。');
         prevEnd=a.timeEnd;prevPathEnd=a.pathEnd;
-        const supported=preset(s.id),asset=supported&&a.variantId===supported.variant?supported:null;
+        const supported=preset(s.id),studyAPI=typeof module==='object'&&module.exports?require('./technical_study_binding.js'):root.TechnicalStudyBinding;
+        if(a.referenceMotion&&!studyAPI)throw Error('技巧示意模块未加载。');
+        const referenceMotion=studyAPI?.resolve(a,s.id)||null,asset=referenceMotion?{kind:'custom-keyframes',name:referenceMotion.name,duration:referenceMotion.duration,facing:'travel',exitFacing:'travel',variant:a.variantId,status:'candidate-source-study'}:supported&&a.variantId===supported.variant?supported:null;
         const facing=a.facing==='auto'?(asset?.facing||'travel'):a.facing;
         const event={trackId:t.id,instanceId:s.instanceId,skillId:s.id,name:String(s.nameZh?.[0]||s.id),start:b.start+(b.end-b.start)*a.timeStart,end:b.start+(b.end-b.start)*a.timeEnd,pathStart:a.pathStart,pathEnd:a.pathEnd,asset,movement:false,facing,confirmed:a.confirmed===true,connection:i?(t.connections?.[i-1]||t.connectionType||'direct'):null};
+        if(a.acroPlayback!=null){const api=typeof module==='object'&&module.exports?require('./acro_playback'):root.AcroPlayback;if(!api)throw Error('统一技巧骨架模块未加载。');if(!asset||referenceMotion)throw Error('统一技巧骨架只能用于原库已知技巧。');event.acroPlayback=api.validate(a.acroPlayback,s.id);event.acroContext={points,pathStart:a.pathStart,pathEnd:a.pathEnd};api.validateMapping(event,pointAt(points,a.pathStart).heading);}
+        if(a.sourceReference)event.sourceReference=Review.reference(a.sourceReference);
+        if(referenceMotion){if(a.sourceRoute)attachSourceStudy(event,referenceMotion,{...a,headingOffset:a.sourceHeadingOffset||0},{points,pathStart:a.pathStart,pathEnd:a.pathEnd});else{if(Math.abs(a.pathEnd-a.pathStart)>1e-8)throw Error('源技巧示意需要固定路线锚点，不能叠加路线移动。');event.customMotion=referenceMotion;event.choreo={headingOffset:facing==='reverse'?Math.PI:0,mirror:false};event.technicalStudy=true;}warnings.push(event.name+'：源视频候选技巧示意；编号、周数和完成质量未作专业认定，不自动改变分值。');}
         if(!asset)warnings.push(event.name+'：此变体缺少动画。');
         if(asset?.plane==='side')warnings.push(event.name+'：侧向进入／结束朝向请人工复核，未自动衔接前后技巧。');
         if(asset?.shape==='back-spin')warnings.push(event.name+'：背转需要低位进入和起身，未自动生成站卧连接。');
@@ -1673,18 +1690,21 @@
     events.sort((a,b)=>a.start-b.start);
     for(const a of p.actions)if(!liveInstances.has(a.instanceId))warnings.push('已移除动作仍有编排：'+a.instanceId+'。');
     if(!paths.length)throw Error('请先在 2D 画板添加路线。');
-    for(let i=1;i<paths.length;i++){const a=pointAt(paths[i-1].points,1),b=pointAt(paths[i].points,0);if(Math.hypot(a.x-b.x,a.z-b.z)>.15)warnings.push('路线 '+paths[i-1].id+' 与 '+paths[i].id+' 之间缺少连接移动。');}
+    // A local-root asset can join another route origin while its actual hip stays continuous.
+    const edgePosition=(path,last)=>{const t=last?path.end:path.start,e=events.find(e=>e.trackId===path.id&&Math.abs((last?e.end:e.start)-t)<1e-8);if(e?.routeBinding)return sampleEvent({paths},e,last?1:0).rootPosition;if(e?.customMotion?.schemaVersion===4){const rig=typeof module==='object'&&module.exports?require('./motion_rig.js'):root.MotionRig,pos=pointAt(path.points,last?e.pathEnd:e.pathStart),hip=rig.sample(e.customMotion,last?1:0,pos,e.choreo||{}).joints.hip;return{x:hip[0],z:hip[2]};}return pointAt(path.points,last?1:0);};
+    for(let i=1;i<paths.length;i++){const a=edgePosition(paths[i-1],true),b=edgePosition(paths[i],false);if(Math.hypot(a.x-b.x,a.z-b.z)>.15)warnings.push('路线 '+paths[i-1].id+' 与 '+paths[i].id+' 之间缺少连接移动。');}
     return {routineId:d.id,revision:d.revision||0,name:String(d.metadata?.name||'未命名成套'),paths,events,duration:end,warnings:[...new Set(warnings)]};
   }
+  function sampleEvent(plan,event,progress){const path=plan.paths.find(p=>p.id===event.trackId);if(!path)throw Error('动作路线不存在。');let position;if(event.routeBinding){position=RB.position(event.customMotion,progress,event.routeContext,event.routeBinding);return{event,progress,position,rootPosition:{...position},routeContext:event.routeContext};}if(event.customMotion?.schemaVersion===3){position=Travel.position(event.customMotion,progress,event.travelContext);return{event,progress,position,rootPosition:{...position},travelContext:event.travelContext};}const f=event.asset?.kind==='choreography'?C.travelProgress(event.asset,progress,event.choreo||{}):progress;position=pointAt(path.points,event.pathStart+(event.pathEnd-event.pathStart)*f);if(event.asset?.kind==='choreography'){const off=C.localOffset(event.asset,progress,event.choreo||{});position.x+=off.x;position.z+=off.z;}let rootPosition={...position};if(event.customMotion){const hip=Rig.sample(event.customMotion,progress,position,event.choreo||{}).joints.hip;rootPosition={x:hip[0],z:hip[2],heading:position.heading};}return{event,progress,position,rootPosition};}
   function sample(plan,time){
     const t=clamp(time,0,plan.duration),path=plan.paths.find(p=>t>=p.start&&t<p.end)||(t===plan.duration?plan.paths.at(-1):null);
     if(!path){const before=plan.paths.filter(p=>p.end<=t).at(-1),next=plan.paths.find(p=>p.start>t),a=before?pointAt(before.points,1):pointAt(plan.paths[0].points,0),b=next?pointAt(next.points,0):a,f=before&&next?(t-before.end)/(next.start-before.end):0;return {event:null,position:{x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f,heading:a.heading},progress:0,waiting:true};}
     const routeEvents=plan.events.filter(e=>e.trackId===path.id),event=routeEvents.find(e=>t>=e.start&&t<e.end)||(t===plan.duration&&Math.abs((routeEvents.at(-1)?.end??-1)-t)<=1e-8?routeEvents.at(-1):null);
-    if(event){const progress=clamp((t-event.start)/(event.end-event.start));if(event.customMotion?.schemaVersion===3)return {event,progress,position:Travel.position(event.customMotion,progress,event.travelContext),travelContext:event.travelContext};const spatialProgress=event.asset?.kind==='choreography'?C.travelProgress(event.asset,progress,event.choreo||{}):progress;const position=pointAt(path.points,event.pathStart+(event.pathEnd-event.pathStart)*spatialProgress);if(event.asset?.kind==='choreography'){const offset=C.localOffset(event.asset,progress,event.choreo||{});position.x+=offset.x;position.z+=offset.z;}return {event,progress,position};}
+    if(event)return sampleEvent(plan,event,clamp((t-event.start)/(event.end-event.start)));
     const before=routeEvents.filter(e=>e.end<=t).at(-1),next=routeEvents.find(e=>e.start>t),ta=before?.end??path.start,tb=next?.start??path.end,pa=before?.pathEnd??0,pb=next?.pathStart??1,u=tb>ta?clamp((t-ta)/(tb-ta)):0;
     return {event:null,position:pointAt(path.points,pa+(pb-pa)*u),progress:0,waiting:true};
   }
-  function apply(input,p){const d=clone(documentOf(input)),compiled=compile(d,p);d.metadata.motionPlan=CP.upgrade(p);d.metadata.canvasSize={width:p.dimensions.width,height:p.dimensions.height};for(const t of d.tracks){const b=p.bindings.find(b=>b.trackId===t.id);t.audioSync={startTime:b.start,endTime:b.end};}d.metadata.placedActions=compiled.paths.map(path=>({id:path.id,trackId:path.id,trackIndex:d.tracks.findIndex(t=>t.id===path.id),name:d.tracks.find(t=>t.id===path.id)?.skills.map(s=>s.nameZh?.[0]||s.id).join(' + ')||'移动路线',startTime:path.start,endTime:path.end}));return d;}
-  const API={assets,preset,create,compile,sample,apply,pointAt,defaultAction,clone,clamp};
+  function apply(input,p){const d=clone(documentOf(input)),compiled=compile(d,p);if(d.metadata.sourceReview){d.metadata.sourceReview.unresolvedTrackIds=d.tracks.filter(t=>t.compositionRole==='unresolved'||t.compositionRole==='technical'&&!t.skills.length).map(t=>t.id);for(const e of d.metadata.sourceReview.sourceEvents||[]){const t=d.tracks.find(t=>t.id===e.trackId);if(t)e.role=t.compositionRole;}}d.metadata.motionPlan=CP.upgrade(p);d.metadata.canvasSize={width:p.dimensions.width,height:p.dimensions.height};for(const t of d.tracks){const b=p.bindings.find(b=>b.trackId===t.id);t.audioSync={startTime:b.start,endTime:b.end};}d.metadata.placedActions=compiled.paths.map(path=>({id:path.id,trackId:path.id,trackIndex:d.tracks.findIndex(t=>t.id===path.id),name:d.tracks.find(t=>t.id===path.id)?.skills.map(s=>s.nameZh?.[0]||s.id).join(' + ')||'移动路线',startTime:path.start,endTime:path.end}));return d;}
+  const API={assets,preset,create,compile,sample,sampleEvent,apply,pointAt,defaultAction,clone,clamp};
   if(typeof module==='object'&&module.exports)module.exports=API;else root.MotionPlan=API;
 })(typeof window==='object'?window:globalThis);

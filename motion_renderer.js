@@ -6,8 +6,12 @@
   const Rig=typeof module==='object'&&module.exports?require('./motion_rig.js'):root.MotionRig;
   const Camera=typeof module==='object'&&module.exports?require('./camera_track.js'):root.CameraTrack;
   const T=typeof module==='object'&&module.exports?require('./technical_poses.js'):root.TechnicalPoses;
+  const Guides=typeof module==='object'&&module.exports?require('./motion_observation_guides.js'):root.MotionObservationGuides;
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
   function pose(sample){
+    if(sample.event?.acroPlayback){const api=typeof module==='object'&&module.exports?require('./acro_playback'):root.AcroPlayback;return api.pose(sample);}
+    if(sample.event?.choreo?.sourceRoute){const api=typeof module==='object'&&module.exports?require('./source_route_motion'):root.SourceRouteMotion;if(!api)throw Error('原动画沿线预演模块未加载。');return api.pose(sample.event.customMotion,sample.progress,sample.routeContext||sample.event.routeContext,sample.event.routeBinding,sample.event.choreo);}
+    if(sample.event?.routeBinding){const RB=typeof module==='object'&&module.exports?require('./route_bound_motion'):root.RouteBoundMotion;return RB.pose(sample.event.customMotion,sample.progress,sample.routeContext||sample.event.routeContext,sample.event.routeBinding,sample.event.choreo||{});}
     if(sample.event?.customMotion?.schemaVersion===3)return Travel.pose(sample.event.customMotion,sample.progress,sample.travelContext||sample.event.travelContext,sample.event.choreo||{});
     if(sample.event?.customMotion)return Rig.sample(sample.event.customMotion,sample.progress,sample.position,sample.event.choreo||{});
     if(sample.event?.asset?.addedIn==='D7')return T.pose(sample);
@@ -130,7 +134,7 @@
     return {joints:rotated,edges,kind,rotation:{roll,twist,yaw},support:(kind==='handspring'||kind==='roundoff')&&phase>.32&&phase<.68};
   }
   class Renderer{
-    constructor(canvas){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.mode='3d';this.yaw=-.65;this.pitch=.64;this.zoom=1;this.drag=null;this.target=[0,0,0];
+    constructor(canvas){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.mode='3d';this.observationGuides=true;this.yaw=-.65;this.pitch=.64;this.zoom=1;this.drag=null;this.target=[0,0,0];
       canvas.onpointerdown=e=>{this.drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);};
       canvas.onpointermove=e=>{if(!this.drag||this.mode!=='3d')return;this.yaw+=(e.clientX-this.drag.x)*.008;this.pitch=clamp(this.pitch+(e.clientY-this.drag.y)*.006,.15,1.5);this.drag={x:e.clientX,y:e.clientY};};
       canvas.onpointerup=canvas.onpointercancel=()=>{this.drag=null;};this.wheel=e=>{e.preventDefault();this.zoom=clamp(this.zoom-e.deltaY*.001,.65,this.maxZoom||1.7);};canvas.addEventListener('wheel',this.wheel,{passive:false});
@@ -144,14 +148,15 @@
       this.line([[-6,0,-6],[6,0,-6],[6,0,6],[-6,0,6]],'#819a83',2,true,'#e6ece2');for(let i=-4;i<=4;i+=2){this.line([[-6,0,i],[6,0,i]],'#ced9c9');this.line([[i,0,-6],[i,0,6]],'#ced9c9');}
       if(!plan)return;
       for(const path of plan.paths)this.line(path.points.map(p=>[p.x,.015,p.z]),path.id===sample?.event?.trackId?'#477967':'#b4c2b4',path.id===sample?.event?.trackId?3:1.5);
-      if(!sample||options.showAvatar===false)return;
-      const p=sample.position,e=sample.event;
+      if(!sample||options.showAvatar===false)return;if(sample.event?.unresolved&&!sample.event.unresolvedPreview){ctx.fillStyle='#8b4e23';ctx.font='14px system-ui';ctx.fillText('待识别片段 · 保留时间与路线，不自动生成动作',16,h-24);return;}
+      const p=sample.rootPosition||sample.position,e=sample.event;
       if(this.mode==='2d'||(!e?.asset&&!e?.defaultMovement&&e)){this.dot([p.x,.04,p.z],e&&!e.asset&&!e.movement?'#ac7a38':'#355e50',7);this.text([p.x,.08,p.z],e?.name||'连接移动');return;}
       const model=options.poseOverride||(e?pose(sample):C.pose({...sample,event:{asset:{...C.get('choreo.travel.30'),pattern:'settle'},choreo:{}},progress:1}));this.dot([p.x,.015,p.z],'#c5d2c2',7);
       if(options.referenceModel){ctx.save();ctx.globalAlpha=.45;for(const [a,b]of options.referenceModel.edges)this.line([options.referenceModel.joints[a],options.referenceModel.joints[b]],'#4b80ac',2);ctx.restore();}
       for(const [a,b]of model.edges)this.line([model.joints[a],model.joints[b]],b.endsWith('L')?'#355f50':b.endsWith('R')?'#77938a':'#294e43',6);
       if(model.contactWorld)for(const v of Object.values(model.contactWorld))this.dot(v,'#bd7f32',5);
       this.dot(model.joints.head,'#bd9271',8);if(model.support){for(const k of ['L','R'])if(model.joints['hand'+k][1]<.2)this.dot(model.joints['hand'+k],'#ba8251',5);}
+      if(this.observationGuides===true)Guides?.draw(this,model);
       this.text([p.x,3.25,p.z],(e?.name||'等待／连接')+' · 示意');
     }
   }

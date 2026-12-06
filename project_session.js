@@ -12,4 +12,14 @@
  }
  async function exportFile(doc,file,presentation){const capture=M.clone(doc),entry=get(capture);const value=await A.create(capture,file===undefined?entry?.file:file,presentation===undefined?entry?.presentation:presentation),text=JSON.stringify(value);if(text.length>A.LIMITS.package)throw Error('工程超过38MB。');const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='GymChoreo_'+capture.id+'.gymproject';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return value;}
  window.ProjectSession={get,remember,importText,exportFile,probe};
+ // Fork attachments explicitly into the new workspace. File objects are immutable;
+ // remember() clones presentation settings so edits cannot affect the source copy.
+ const controller=window.AppController,loadCopy=controller?.loadRoutineToNewWorkspace;
+ if(loadCopy)controller.loadRoutineToNewWorkspace=function(record){
+  let source=null,attachment=null;try{source=window.RoutineDocument.normalize(record);attachment=get(source);}catch{} // existing loader reports invalid input
+  const result=loadCopy.apply(this,arguments);
+  if(result===true&&attachment){const target=window.RoutineState.capture();if(target.id!==source.id&&target.metadata.forkedFrom===source.id)remember(target,{file:attachment.file,presentation:attachment.presentation});}
+  return result;
+ };
+
 })();
