@@ -305,3 +305,8 @@ C版兼容更新：历史卡片与E分历史弹窗同时识别新版数据属性
 `node d33-release-flow.cjs --headless --record --reference-video /path/to/original.mp4`验证主页面及正式示例的96.25秒整套。`node d33-example-library.cjs --headless`验证示例入口、派生文件和复制工作区的音乐附件隔离。`node d33-release-viewport.cjs --headless`检查固定机位下的可见范围。依赖Playwright及其浏览器；可以用--executable指定本地Chromium。测试默认使用本地CDN夹具并拦截外部写入，不连接生产数据库做修改。
 
 本批默认参考舞句69版本及2个当前技术视觉试作，工程与D32字节一致。不要重新运行或恢复被剔除的D23粗拼接脚本来生成正式示例。主工程变化后由scripts/build-qin-example.cjs生成关联导出。
+
+
+## D34 JSON素材加载
+
+主页面异步加载assets/reference/qin-xinyi/catalog.json与71个版本JSON，完成校验后整体提交。`node json-assets-flow.cjs --headless`检查加载延迟、未提交输入/焦点保持、404、损坏重试，以及正式示例不依赖共享库请求。`node ../tests/d34_json_assets.cjs`检查身份哈希、不可变版本与索引维护；`node ../scripts/reindex-reference-pack.cjs --write`仅在审核后登记新增JSON版本。旧构建模块已归档，不作为新素材数据源。

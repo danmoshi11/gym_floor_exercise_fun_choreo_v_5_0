@@ -1,6 +1,6 @@
 {
   "name": "gymchoreo-demo",
-  "version": "2.22.0",
+  "version": "2.23.0",
   "private": true,
   "description": "GymChoreo 本地流程与音乐3D自动演示",
   "scripts": {
@@ -56,7 +56,10 @@
     "examples:build": "node ../scripts/build-qin-example.cjs",
     "check:layout": "node ../tests/d33_release.cjs",
     "demo:release": "node d33-release-flow.cjs",
-    "demo:library": "node d33-example-library.cjs"
+    "demo:library": "node d33-example-library.cjs",
+    "check:json-assets": "node ../tests/d34_json_assets.cjs",
+    "assets:reindex": "node ../scripts/reindex-reference-pack.cjs",
+    "demo:json-assets": "node json-assets-flow.cjs"
   },
   "dependencies": {
     "playwright": "1.58.2"

@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "qin-xinyi-2025-aa",
   "name": "秦心怡 · 2025全国锦标赛全能决赛自由操",
-  "release": "D33-layout / D32-motion",
+  "release": "D34-JSON-assets / D32-motion",
   "project": {
     "path": "project.gymproject",
     "sha256": "e71a6f74824eea040fe472aeeed217151c6897aafc44dedf6c53bfd318e07c6b",
@@ -12,6 +12,11 @@
   },
   "singleEditableAuthority": "project.gymproject",
   "derivedFiles": [
+    {
+      "path": "source-inventory.json",
+      "sha256": "375f7c4f3aec6fbe3b40ce4629a1d061f000aa575fc1e7ab531206cbafa78a4e",
+      "readOnlyGenerated": true
+    },
     {
       "path": "routine.json",
       "sha256": "5d52bcc0ce762752d64064e5558dad3913f894871699cc510ab6caa9b2c6c9bb",

@@ -1,3 +1,5 @@
+> D34第二批（2026-12-06）：71个参考资产版本已独立JSON化，主页面使用通用异步加载/校验与重试；14个构建源码归档。正式秦心怡工程及1926个姿态样本保持D32/D33，参考库失效不阻止已有工程播放。先D33再D34增量。详见UPDATE_D34_JSON_ASSETS.md。
+
 > D33第一批（2026-12-06）：以v5仓库main@22914238为基线的累计更新已整理；正式示例在examples/qin-xinyi-2025-aa，素材在assets/reference/qin-xinyi。D32工程与姿态保持；默认移除错误实验选项。此为待用户应用的本地交付，不代表GitHub已更新。详见UPDATE_D33_CUMULATIVE_LAYOUT.md和CLEANUP_GUIDE_D33.md。
 
 > D32（2026-12-06）：仅修演示视频50—57/75—78秒朝向并补末尾两跳视觉试作；路线、其余动画、音乐和总时长保持。89秒正式编号仍待辨，10处接缝提示保留。详见UPDATE_D32_TARGETED_FIXES.md。
@@ -385,3 +387,9 @@ main index与ChoreographyEditor追加三个独立资产。参考目录27版/24ID
 正式示例统一examples/qin-xinyi-2025-aa，主工程project.gymproject唯一可编辑，派生2D/表格/播放引用由scripts/build-qin-example.cjs生成。素材归assets/reference/qin-xinyi。不要重新导入D23错误整套或把其15舞句/16技术试作放回默认库；旧内嵌内容兼容验证须保留。
 
 另修复复制成套丢音频附件：ProjectSession在新工作区登记不可变File，镜头深复制，原成套保持；修复前后浏览器证据存docs/verification/d33。下一批可做纯数据格式迁移与更全面的历史工具归档，当前不批量删除媒体、controllers、后台及SQL。
+
+## D34接手说明
+
+以D33为基线的增量，JSON目录在assets/reference/qin-xinyi/catalog.json，各版本在motions/<assetId>/vN.json。通用加载器reference_asset_catalog.js负责身份、版本、路径、双哈希、完整提交、异步恢复；catalog.js仅启动。不能重新使用archive/asset-builders里的源码覆盖JSON。新版本通过scripts/reindex-reference-pack.cjs检查及显式--write登记，旧版本不可原地改写/删除，新版本不自动推荐或替换成套。
+
+正式示例从source-inventory.json和project.gymproject读取，尾跳悬停预览由工程内嵌动画提供，已与共享库故障解耦。共享库回调只刷新库区域和变体选项，不能重建编辑器或改变输入、焦点、音乐。保留延迟/404/损坏恢复回归。先应用D33，再应用D34；旧位置14个qin*.js由用户按清单手动归档，补丁不自动删除。
